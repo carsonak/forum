@@ -13,14 +13,14 @@ Table User {
 
 Table Session {
   ID varchar [primary key]
-  UserID integer [unique, not null]    // Unique: only one active session per user at a time
+  UserID integer [unique, not null, ref: > User.ID]    // Unique: only one active session per user at a time
   ExpiresAt datetime [not null]
   CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
 }
 
 Table Post {
   ID integer [primary key, increment]
-  UserID integer [not null]
+  UserID integer [not null, ref: > User.ID]
   Title varchar [not null]
   Content text [not null]
   CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
@@ -29,8 +29,8 @@ Table Post {
 
 Table Comment {
   ID integer [primary key, increment]
-  UserID integer [not null]
-  PostID integer [not null]
+  UserID integer [not null, ref: > User.ID]
+  PostID integer [not null, ref: > Post.ID]
   Content text [not null]
   CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
   UpdatedAt datetime [default: `CURRENT_TIMESTAMP`]
@@ -42,8 +42,8 @@ Table Category {
 }
 
 Table PostCategory {
-  PostID integer [not null]
-  CategoryID integer [not null]
+  PostID integer [not null, ref: > Post.ID]
+  CategoryID integer [not null, ref: > Category.ID]
 
   Indexes {
     (PostID, CategoryID) [pk]
@@ -60,7 +60,7 @@ Table PostCategory {
 // this at the database level; it must be enforced in application code.
 Table Like {
   ID integer [primary key, increment]
-  UserID integer [not null]
+  UserID integer [not null, ref: > User.ID]
   TargetID integer [not null]          // ID of the Post or Comment being reacted to
   TargetType varchar [not null]        // "Post" or "Comment"
   Type varchar [not null]              // "Like" or "Dislike"
@@ -70,12 +70,3 @@ Table Like {
     (UserID, TargetID, TargetType) [unique, name: 'one_reaction_per_user_per_target']
   }
 }
-
-// Relationships
-Ref: Session.UserID > User.ID
-Ref: Post.UserID > User.ID
-Ref: Comment.UserID > User.ID
-Ref: Comment.PostID > Post.ID
-Ref: PostCategory.PostID > Post.ID
-Ref: PostCategory.CategoryID > Category.ID
-Ref: Like.UserID > User.ID
