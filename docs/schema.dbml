@@ -1,0 +1,81 @@
+Project Forum {
+  database_type: 'SQLite'
+  Note: 'Database schema for the Forum project'
+}
+
+Table User {
+  ID integer [primary key, increment]
+  UserName varchar [unique, not null]
+  Email varchar [unique, not null]
+  Password varchar [not null]          // Stored as a bcrypt hash
+  CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
+}
+
+Table Session {
+  ID varchar [primary key]
+  UserID integer [unique, not null]    // Unique: only one active session per user at a time
+  ExpiresAt datetime [not null]
+  CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
+}
+
+Table Post {
+  ID integer [primary key, increment]
+  UserID integer [not null]
+  Title varchar [not null]
+  Content text [not null]
+  CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
+  UpdatedAt datetime [default: `CURRENT_TIMESTAMP`]
+}
+
+Table Comment {
+  ID integer [primary key, increment]
+  UserID integer [not null]
+  PostID integer [not null]
+  Content text [not null]
+  CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
+  UpdatedAt datetime [default: `CURRENT_TIMESTAMP`]
+}
+
+Table Category {
+  ID integer [primary key, increment]
+  Name varchar [unique, not null]
+}
+
+Table PostCategory {
+  PostID integer [not null]
+  CategoryID integer [not null]
+
+  Indexes {
+    (PostID, CategoryID) [pk]
+  }
+}
+
+// Polymorphic reactions table. TargetType is either "Post" or "Comment".
+// Type is either "Like" or "Dislike".
+// The unique index on (UserID, TargetID, TargetType) ensures a user can only
+// have one reaction per resource. Toggling is achieved by updating or deleting
+// the existing row. A resource cannot be liked and disliked simultaneously.
+// Like.TargetID is a polymorphic foreign key. It references either
+// Post.ID or Comment.ID depending on Like.TargetType. SQLite does not enforce
+// this at the database level; it must be enforced in application code.
+Table Like {
+  ID integer [primary key, increment]
+  UserID integer [not null]
+  TargetID integer [not null]          // ID of the Post or Comment being reacted to
+  TargetType varchar [not null]        // "Post" or "Comment"
+  Type varchar [not null]              // "Like" or "Dislike"
+  CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    (UserID, TargetID, TargetType) [unique, name: 'one_reaction_per_user_per_target']
+  }
+}
+
+// Relationships
+Ref: Session.UserID > User.ID
+Ref: Post.UserID > User.ID
+Ref: Comment.UserID > User.ID
+Ref: Comment.PostID > Post.ID
+Ref: PostCategory.PostID > Post.ID
+Ref: PostCategory.CategoryID > Category.ID
+Ref: Like.UserID > User.ID

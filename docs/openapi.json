@@ -499,7 +499,7 @@
             "in": "query",
             "description": "Filter posts by category name. Returns only posts associated with the given category.",
             "required": false,
-            "schema": { "type": "string", "example": "Technology" }
+            "schema": { "type": "integer", "example": 9 }
           }
         ],
         "responses": {
