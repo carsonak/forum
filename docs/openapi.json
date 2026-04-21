@@ -32,58 +32,93 @@
         "type": "object",
         "description": "Public-facing user information, stripped of sensitive data.",
         "properties": {
-          "id": { "type": "integer", "example": 1 },
-          "username": { "type": "string", "example": "john_doe" },
-          "created_at": { "type": "string", "format": "date-time", "example": "2024-01-15T10:30:00Z" }
-        }
+          "id": { "type": "integer" },
+          "username": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" }
+        },
+        "examples": [
+          { "id": 1, "username": "john_doe", "created_at": "2024-01-15T10:30:00Z" }
+        ]
       },
       "PrivateUser": {
         "type": "object",
         "description": "Full user information, only accessible to the authenticated user themselves.",
         "properties": {
-          "id": { "type": "integer", "example": 1 },
-          "username": { "type": "string", "example": "john_doe" },
-          "email": { "type": "string", "format": "email", "example": "john@example.com" },
-          "created_at": { "type": "string", "format": "date-time", "example": "2024-01-15T10:30:00Z" }
-        }
+          "id": { "type": "integer" },
+          "username": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "created_at": { "type": "string", "format": "date-time" }
+        },
+        "examples": [
+          { "id": 1, "username": "john_doe", "email": "john@example.com", "created_at": "2024-01-15T10:30:00Z" }
+        ]
       },
       "Post": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 42 },
-          "title": { "type": "string", "example": "My first post" },
-          "content": { "type": "string", "example": "This is the body of the post." },
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "content": { "type": "string" },
           "author": { "$ref": "#/components/schemas/PublicUser" },
           "categories": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/Category" }
           },
-          "likes": { "type": "integer", "example": 10 },
-          "dislikes": { "type": "integer", "example": 2 },
-          "comment_count": { "type": "integer", "example": 5 },
-          "created_at": { "type": "string", "format": "date-time", "example": "2024-01-15T10:30:00Z" },
-          "updated_at": { "type": "string", "format": "date-time", "example": "2024-01-16T08:00:00Z" }
-        }
+          "likes": { "type": "integer" },
+          "dislikes": { "type": "integer" },
+          "comment_count": { "type": "integer" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        },
+        "examples": [
+          {
+            "id": 42,
+            "title": "My first post",
+            "content": "This is the body of the post.",
+            "author": { "id": 1, "username": "john_doe", "created_at": "2024-01-15T10:30:00Z" },
+            "categories": [{ "id": 3, "name": "Technology" }],
+            "likes": 10,
+            "dislikes": 2,
+            "comment_count": 5,
+            "created_at": "2024-01-15T10:30:00Z",
+            "updated_at": "2024-01-16T08:00:00Z"
+          }
+        ]
       },
       "Comment": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 7 },
-          "post_id": { "type": "integer", "example": 42 },
+          "id": { "type": "integer" },
+          "post_id": { "type": "integer" },
           "author": { "$ref": "#/components/schemas/PublicUser" },
-          "content": { "type": "string", "example": "Great post!" },
-          "likes": { "type": "integer", "example": 3 },
-          "dislikes": { "type": "integer", "example": 0 },
-          "created_at": { "type": "string", "format": "date-time", "example": "2024-01-15T12:00:00Z" },
-          "updated_at": { "type": "string", "format": "date-time", "example": "2024-01-15T12:30:00Z" }
-        }
+          "content": { "type": "string" },
+          "likes": { "type": "integer" },
+          "dislikes": { "type": "integer" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        },
+        "examples": [
+          {
+            "id": 7,
+            "post_id": 42,
+            "author": { "id": 1, "username": "john_doe", "created_at": "2024-01-15T10:30:00Z" },
+            "content": "Great post!",
+            "likes": 3,
+            "dislikes": 0,
+            "created_at": "2024-01-15T12:00:00Z",
+            "updated_at": "2024-01-15T12:30:00Z"
+          }
+        ]
       },
       "Category": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer", "example": 3 },
-          "name": { "type": "string", "example": "Technology" }
-        }
+          "id": { "type": "integer" },
+          "name": { "type": "string" }
+        },
+        "examples": [
+          { "id": 3, "name": "Technology" }
+        ]
       },
       "ReactionType": {
         "type": "object",
@@ -94,22 +129,32 @@
             "enum": ["like", "dislike"],
             "description": "The reaction type. Sending the same reaction again removes it (toggle). Sending the opposite reaction switches it. A resource cannot be liked and disliked simultaneously by the same user."
           }
-        }
+        },
+        "examples": [
+          { "type": "like" }
+        ]
       },
       "Error": {
         "type": "object",
         "properties": {
-          "error": { "type": "string", "example": "A human-readable error message." }
-        }
+          "error": { "type": "string" }
+        },
+        "examples": [
+          { "error": "A human-readable error message." }
+        ]
       }
     },
     "responses": {
       "Unauthorized": {
-        "description": "Unauthorized – Missing or expired session cookie.",
+        "description": "Unauthorized - Missing or expired session cookie.",
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Error" },
-            "example": { "error": "You must be logged in to perform this action." }
+            "examples": {
+              "unauthorized": {
+                "value": { "error": "You must be logged in to perform this action." }
+              }
+            }
           }
         },
         "headers": {
@@ -120,38 +165,54 @@
         }
       },
       "Forbidden": {
-        "description": "Forbidden – You do not have permission to modify this resource.",
+        "description": "Forbidden - You do not have permission to modify this resource.",
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Error" },
-            "example": { "error": "You are not allowed to modify this resource." }
+            "examples": {
+              "forbidden": {
+                "value": { "error": "You are not allowed to modify this resource." }
+              }
+            }
           }
         }
       },
       "NotFound": {
-        "description": "Not Found – The requested resource does not exist.",
+        "description": "Not Found - The requested resource does not exist.",
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Error" },
-            "example": { "error": "Resource not found." }
+            "examples": {
+              "notFound": {
+                "value": { "error": "Resource not found." }
+              }
+            }
           }
         }
       },
       "BadRequest": {
-        "description": "Bad Request – The request body or parameters are invalid.",
+        "description": "Bad Request - The request body or parameters are invalid.",
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Error" },
-            "example": { "error": "Field 'title' must not be empty." }
+            "examples": {
+              "badRequest": {
+                "value": { "error": "Field 'title' must not be empty." }
+              }
+            }
           }
         }
       },
       "InternalServerError": {
-        "description": "Internal Server Error – An unexpected error occurred on the server.",
+        "description": "Internal Server Error - An unexpected error occurred on the server.",
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Error" },
-            "example": { "error": "An internal server error occurred." }
+            "examples": {
+              "internalServerError": {
+                "value": { "error": "An internal server error occurred." }
+              }
+            }
           }
         }
       }
@@ -213,23 +274,17 @@
                 "type": "object",
                 "required": ["email", "username", "password"],
                 "properties": {
-                  "email": {
-                    "type": "string",
-                    "format": "email",
-                    "example": "john@example.com"
-                  },
-                  "username": {
-                    "type": "string",
-                    "minLength": 1,
-                    "example": "john_doe"
-                  },
+                  "email": { "type": "string", "format": "email" },
+                  "username": { "type": "string", "minLength": 1 },
                   "password": {
                     "type": "string",
                     "minLength": 1,
-                    "description": "Plain-text password. It will be hashed with bcrypt before storage.",
-                    "example": "s3cr3tP@ssword"
+                    "description": "Plain-text password. It will be hashed with bcrypt before storage."
                   }
-                }
+                },
+                "examples": [
+                  { "email": "john@example.com", "username": "john_doe", "password": "s3cr3tP@ssword" }
+                ]
               }
             }
           }
@@ -244,11 +299,15 @@
             }
           },
           "400": {
-            "description": "Bad Request – A required field is missing/empty, or the email/username is already taken.",
+            "description": "Bad Request - A required field is missing/empty, or the email/username is already taken.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" },
-                "example": { "error": "Email is already taken." }
+                "examples": {
+                  "emailTaken": {
+                    "value": { "error": "Email is already taken." }
+                  }
+                }
               }
             }
           },
@@ -269,16 +328,12 @@
                 "type": "object",
                 "required": ["email", "password"],
                 "properties": {
-                  "email": {
-                    "type": "string",
-                    "format": "email",
-                    "example": "john@example.com"
-                  },
-                  "password": {
-                    "type": "string",
-                    "example": "s3cr3tP@ssword"
-                  }
-                }
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string" }
+                },
+                "examples": [
+                  { "email": "john@example.com", "password": "s3cr3tP@ssword" }
+                ]
               }
             }
           }
@@ -300,11 +355,15 @@
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
           "401": {
-            "description": "Unauthorized – Incorrect email or password.",
+            "description": "Unauthorized - Incorrect email or password.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" },
-                "example": { "error": "Invalid email or password." }
+                "examples": {
+                  "invalidCredentials": {
+                    "value": { "error": "Invalid email or password." }
+                  }
+                }
               }
             }
           },
@@ -319,7 +378,7 @@
           "in": "path",
           "required": true,
           "description": "Unique ID of the user.",
-          "schema": { "type": "integer", "example": 1 }
+          "schema": { "type": "integer", "examples": [1] }
         }
       ],
       "get": {
@@ -372,10 +431,13 @@
                 "type": "object",
                 "description": "At least one field must be provided.",
                 "properties": {
-                  "username": { "type": "string", "minLength": 1, "example": "new_username" },
-                  "email": { "type": "string", "format": "email", "example": "new@example.com" },
-                  "password": { "type": "string", "minLength": 1, "example": "newP@ssword" }
-                }
+                  "username": { "type": "string", "minLength": 1 },
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string", "minLength": 1 }
+                },
+                "examples": [
+                  { "username": "new_username", "email": "new@example.com", "password": "newP@ssword" }
+                ]
               }
             }
           }
@@ -430,10 +492,7 @@
             "description": "A list of posts created by the authenticated user.",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Post" }
-                }
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } }
               }
             }
           },
@@ -453,10 +512,7 @@
             "description": "A list of comments created by the authenticated user.",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Comment" }
-                }
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Comment" } }
               }
             }
           },
@@ -476,10 +532,7 @@
             "description": "A list of posts liked by the authenticated user.",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Post" }
-                }
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } }
               }
             }
           },
@@ -499,7 +552,7 @@
             "in": "query",
             "description": "Filter posts by category name. Returns only posts associated with the given category.",
             "required": false,
-            "schema": { "type": "integer", "example": 9 }
+            "schema": { "type": "integer", "examples": [9] }
           }
         ],
         "responses": {
@@ -507,10 +560,7 @@
             "description": "A list of posts matching the filter, or all posts if no filter is applied.",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Post" }
-                }
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } }
               }
             }
           },
@@ -531,23 +581,22 @@
                 "type": "object",
                 "required": ["title", "content", "categories"],
                 "properties": {
-                  "title": {
-                    "type": "string",
-                    "minLength": 1,
-                    "example": "My first post"
-                  },
-                  "content": {
-                    "type": "string",
-                    "minLength": 1,
-                    "example": "This is the body of the post."
-                  },
+                  "title": { "type": "string", "minLength": 1 },
+                  "content": { "type": "string", "minLength": 1 },
                   "categories": {
                     "type": "array",
                     "minItems": 1,
                     "description": "Array of category IDs to associate with the post. One or more categories can be selected.",
-                    "items": { "type": "integer", "example": 3 }
+                    "items": { "type": "integer" }
                   }
-                }
+                },
+                "examples": [
+                  {
+                    "title": "My first post",
+                    "content": "This is the body of the post.",
+                    "categories": [3]
+                  }
+                ]
               }
             }
           }
@@ -562,11 +611,15 @@
             }
           },
           "400": {
-            "description": "Bad Request – e.g., empty title, empty content, or no categories selected.",
+            "description": "Bad Request - e.g., empty title, empty content, or no categories selected.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" },
-                "example": { "error": "Post title must not be empty." }
+                "examples": {
+                  "emptyTitle": {
+                    "value": { "error": "Post title must not be empty." }
+                  }
+                }
               }
             }
           },
@@ -582,7 +635,7 @@
           "in": "path",
           "required": true,
           "description": "Unique ID of the post.",
-          "schema": { "type": "integer", "example": 42 }
+          "schema": { "type": "integer", "examples": [42] }
         }
       ],
       "get": {
@@ -615,14 +668,13 @@
                 "type": "object",
                 "description": "At least one field must be provided.",
                 "properties": {
-                  "title": { "type": "string", "minLength": 1, "example": "Updated title" },
-                  "content": { "type": "string", "minLength": 1, "example": "Updated content." },
-                  "categories": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": { "type": "integer", "example": 2 }
-                  }
-                }
+                  "title": { "type": "string", "minLength": 1 },
+                  "content": { "type": "string", "minLength": 1 },
+                  "categories": { "type": "array", "minItems": 1, "items": { "type": "integer" } }
+                },
+                "examples": [
+                  { "title": "Updated title", "content": "Updated content.", "categories": [2] }
+                ]
               }
             }
           }
@@ -664,7 +716,7 @@
           "in": "path",
           "required": true,
           "description": "Unique ID of the post.",
-          "schema": { "type": "integer", "example": 42 }
+          "schema": { "type": "integer", "examples": [42] }
         }
       ],
       "post": {
@@ -703,7 +755,7 @@
           "in": "path",
           "required": true,
           "description": "Unique ID of the post.",
-          "schema": { "type": "integer", "example": 42 }
+          "schema": { "type": "integer", "examples": [42] }
         }
       ],
       "get": {
@@ -715,10 +767,7 @@
             "description": "A list of comments on the post.",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Comment" }
-                }
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Comment" } }
               }
             }
           },
@@ -739,12 +788,11 @@
                 "type": "object",
                 "required": ["content"],
                 "properties": {
-                  "content": {
-                    "type": "string",
-                    "minLength": 1,
-                    "example": "Great post!"
-                  }
-                }
+                  "content": { "type": "string", "minLength": 1 }
+                },
+                "examples": [
+                  { "content": "Great post!" }
+                ]
               }
             }
           }
@@ -759,11 +807,15 @@
             }
           },
           "400": {
-            "description": "Bad Request – e.g., empty comment content.",
+            "description": "Bad Request - e.g., empty comment content.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" },
-                "example": { "error": "Comment content must not be empty." }
+                "examples": {
+                  "emptyContent": {
+                    "value": { "error": "Comment content must not be empty." }
+                  }
+                }
               }
             }
           },
@@ -780,14 +832,14 @@
           "in": "path",
           "required": true,
           "description": "Unique ID of the post.",
-          "schema": { "type": "integer", "example": 42 }
+          "schema": { "type": "integer", "examples": [42] }
         },
         {
           "name": "comment_id",
           "in": "path",
           "required": true,
           "description": "Unique ID of the comment.",
-          "schema": { "type": "integer", "example": 7 }
+          "schema": { "type": "integer", "examples": [7] }
         }
       ],
       "patch": {
@@ -803,12 +855,11 @@
                 "type": "object",
                 "required": ["content"],
                 "properties": {
-                  "content": {
-                    "type": "string",
-                    "minLength": 1,
-                    "example": "Updated comment text."
-                  }
-                }
+                  "content": { "type": "string", "minLength": 1 }
+                },
+                "examples": [
+                  { "content": "Updated comment text." }
+                ]
               }
             }
           }
@@ -850,14 +901,14 @@
           "in": "path",
           "required": true,
           "description": "Unique ID of the post.",
-          "schema": { "type": "integer", "example": 42 }
+          "schema": { "type": "integer", "examples": [42] }
         },
         {
           "name": "comment_id",
           "in": "path",
           "required": true,
           "description": "Unique ID of the comment.",
-          "schema": { "type": "integer", "example": 7 }
+          "schema": { "type": "integer", "examples": [7] }
         }
       ],
       "post": {
