@@ -13,7 +13,7 @@ Table User {
 
 Table Session {
   ID varchar [primary key]
-  UserID integer [unique, not null, ref: > User.ID]    // Unique: only one active session per user at a time
+  UserID integer [unique, not null, ref: > User.ID]
   ExpiresAt datetime [not null]
   CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
 }
@@ -27,6 +27,18 @@ Table Post {
   UpdatedAt datetime [default: `CURRENT_TIMESTAMP`]
 }
 
+Table PostReaction {
+  UserID integer [not null, ref: > User.ID]
+  PostID integer [not null, ref: > Post.ID]
+  Opinion varchar   // 'like', 'dislike', or null
+  Emoji varchar     // The emoji character, or null
+  CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    (UserID, PostID) [pk]
+  }
+}
+
 Table Comment {
   ID integer [primary key, increment]
   UserID integer [not null, ref: > User.ID]
@@ -34,6 +46,18 @@ Table Comment {
   Content text [not null]
   CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
   UpdatedAt datetime [default: `CURRENT_TIMESTAMP`]
+}
+
+Table CommentReaction {
+  UserID integer [not null, ref: > User.ID]
+  CommentID integer [not null, ref: > Comment.ID]
+  Opinion varchar   // 'like', 'dislike', or null
+  Emoji varchar     // The emoji character, or null
+  CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    (UserID, CommentID) [pk]
+  }
 }
 
 Table Category {
@@ -47,26 +71,5 @@ Table PostCategory {
 
   Indexes {
     (PostID, CategoryID) [pk]
-  }
-}
-
-// Polymorphic reactions table. TargetType is either "Post" or "Comment".
-// Type is either "Like" or "Dislike".
-// The unique index on (UserID, TargetID, TargetType) ensures a user can only
-// have one reaction per resource. Toggling is achieved by updating or deleting
-// the existing row. A resource cannot be liked and disliked simultaneously.
-// Like.TargetID is a polymorphic foreign key. It references either
-// Post.ID or Comment.ID depending on Like.TargetType. SQLite does not enforce
-// this at the database level; it must be enforced in application code.
-Table Like {
-  ID integer [primary key, increment]
-  UserID integer [not null, ref: > User.ID]
-  TargetID integer [not null]          // ID of the Post or Comment being reacted to
-  TargetType varchar [not null]        // "Post" or "Comment"
-  Type varchar [not null]              // "Like" or "Dislike"
-  CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
-
-  Indexes {
-    (UserID, TargetID, TargetType) [unique, name: 'one_reaction_per_user_per_target']
   }
 }
