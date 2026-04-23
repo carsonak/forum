@@ -20,13 +20,13 @@ func TestJSONTags(t *testing.T) {
 		field string
 		want  string
 	}{
-		{reflect.TypeOf(User{}), "Password", "-"},
-		{reflect.TypeOf(User{}), "CreatedAt", "created_at"},
+		{reflect.TypeOf(PrivateUser{}), "Password", "-"},
+		{reflect.TypeOf(PrivateUser{}), "CreatedAt", "created_at"},
 		{reflect.TypeOf(Post{}), "UpdatedAt", "updated_at"},
 		{reflect.TypeOf(Comment{}), "UpdatedAt", "updated_at"},
 		{reflect.TypeOf(Post{}), "Categories", "categories,omitempty"},
-		{reflect.TypeOf(Vote{}), "PostID", "post_id,omitempty"},
-		{reflect.TypeOf(Vote{}), "CommentID", "comment_id,omitempty"},
+		{reflect.TypeOf(PostReaction{}), "PostID", "post_id,omitempty"},
+		{reflect.TypeOf(CommentReaction{}), "CommentID", "comment_id,omitempty"},
 	}
 
 	for _, tc := range tests {
