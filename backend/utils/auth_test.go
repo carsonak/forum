@@ -1,48 +1,109 @@
 package utils
 
 import (
-    "crypto/rand"
-    "fmt"
-    "time"
+	"regexp"
+	"testing"
+	"time"
 
-    "golang.org/x/crypto/bcrypt"
-    "github.com/google/uuid"
+	"github.com/google/uuid"
 )
 
-// HashPassword hashes a plain text password using bcrypt
-func HashPassword(password string) (string, error) {
-    hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
-    if err != nil {
-        return "", err
-    }
-    return string(hash), nil
+func TestHashAndCheckPassword(t *testing.T) {
+	t.Parallel()
+
+	password := "s3cr3tP@ssw0rd"
+
+	hash1, err := HashPassword(password)
+	if err != nil {
+		t.Fatalf("HashPassword returned error: %v", err)
+	}
+	if hash1 == password {
+		t.Fatalf("expected hash to differ from password")
+	}
+
+	hash2, err := HashPassword(password)
+	if err != nil {
+		t.Fatalf("HashPassword returned error on second call: %v", err)
+	}
+	if hash2 == password {
+		t.Fatalf("expected second hash to differ from password")
+	}
+	if hash1 == hash2 {
+		t.Fatalf("expected two hashes for same password to differ due to salt")
+	}
+
+	if !CheckPasswordHash(password, hash1) {
+		t.Fatalf("CheckPasswordHash returned false for correct password/hash1")
+	}
+	if !CheckPasswordHash(password, hash2) {
+		t.Fatalf("CheckPasswordHash returned false for correct password/hash2")
+	}
+	if CheckPasswordHash("wrongpassword", hash1) {
+		t.Fatalf("CheckPasswordHash returned true for incorrect password")
+	}
 }
 
-// CheckPasswordHash compares a password with a hash
-func CheckPasswordHash(password, hash string) bool {
-    err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
-    return err == nil
+func TestGenerateSessionID(t *testing.T) {
+	t.Parallel()
+
+	id1, err := GenerateSessionID()
+	if err != nil {
+		t.Fatalf("GenerateSessionID returned error: %v", err)
+	}
+	if id1 == "" {
+		t.Fatalf("GenerateSessionID returned empty id")
+	}
+	if _, err := uuid.Parse(id1); err != nil {
+		t.Fatalf("GenerateSessionID returned invalid UUID: %v", err)
+	}
+
+	id2, err := GenerateSessionID()
+	if err != nil {
+		t.Fatalf("GenerateSessionID returned error on second call: %v", err)
+	}
+	if id1 == id2 {
+		t.Fatalf("expected two generated session IDs to differ")
+	}
 }
 
-// GenerateSessionID generates a new UUID for session
-func GenerateSessionID() (string, error) {
-    uuid, err := uuid.NewRandom()
-    if err != nil {
-        return "", err
-    }
-    return uuid.String(), nil
+func TestGenerateRandomToken(t *testing.T) {
+	t.Parallel()
+
+	token1, err := GenerateRandomToken()
+	if err != nil {
+		t.Fatalf("GenerateRandomToken returned error: %v", err)
+	}
+	if token1 == "" {
+		t.Fatalf("GenerateRandomToken returned empty token")
+	}
+	// 32 bytes -> 64 hex characters
+	if len(token1) != 64 {
+		t.Fatalf("expected token length 64, got %d", len(token1))
+	}
+	match, _ := regexp.MatchString("^[0-9a-f]+$", token1)
+	if !match {
+		t.Fatalf("token contains non-hex characters: %s", token1)
+	}
+
+	token2, err := GenerateRandomToken()
+	if err != nil {
+		t.Fatalf("GenerateRandomToken returned error on second call: %v", err)
+	}
+	if token1 == token2 {
+		t.Fatalf("expected two generated tokens to differ")
+	}
 }
 
-// GenerateRandomToken generates a secure random token (alternative to UUID)
-func GenerateRandomToken() (string, error) {
-    bytes := make([]byte, 32)
-    if _, err := rand.Read(bytes); err != nil {
-        return "", err
-    }
-    return fmt.Sprintf("%x", bytes), nil
-}
+func TestValidateExpiry(t *testing.T) {
+	t.Parallel()
 
-// ValidateExpiry checks if a time is still valid
-func ValidateExpiry(expiresAt time.Time) bool {
-    return time.Now().Before(expiresAt)
+	future := time.Now().Add(1 * time.Minute)
+	if !ValidateExpiry(future) {
+		t.Fatalf("ValidateExpiry returned false for future time")
+	}
+
+	past := time.Now().Add(-1 * time.Minute)
+	if ValidateExpiry(past) {
+		t.Fatalf("ValidateExpiry returned true for past time")
+	}
 }
