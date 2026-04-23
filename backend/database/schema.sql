@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS posts (
     title TEXT NOT NULL,
     content TEXT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
@@ -47,24 +48,54 @@ CREATE TABLE IF NOT EXISTS comments (
     user_id INTEGER NOT NULL,
     content TEXT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- Likes and Dislikes table for both Posts and Comments
-CREATE TABLE IF NOT EXISTS votes (
+-- Post votes (likes/dislikes)
+CREATE TABLE IF NOT EXISTS post_votes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
-    post_id INTEGER,
-    comment_id INTEGER,
-    type INTEGER NOT NULL, -- 1 for Like, -1 for Dislike
-    CHECK (
-        (post_id IS NOT NULL AND comment_id IS NULL) OR
-        (post_id IS NULL AND comment_id IS NOT NULL)
-    ),
-    UNIQUE(user_id, post_id), -- One vote per post per user
-    UNIQUE(user_id, comment_id), -- One vote per comment per user
+    post_id INTEGER NOT NULL,
+    vote_type INTEGER NOT NULL, -- 1 for Like, -1 for Dislike
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, post_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+);
+
+-- Comment votes (likes/dislikes)
+CREATE TABLE IF NOT EXISTS comment_votes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    comment_id INTEGER NOT NULL,
+    vote_type INTEGER NOT NULL, -- 1 for Like, -1 for Dislike
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, comment_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE
 );
+
+-- Triggers for auto-updating timestamps
+CREATE TRIGGER update_posts_updated_at 
+AFTER UPDATE ON posts
+BEGIN
+    UPDATE posts SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER update_comments_updated_at 
+AFTER UPDATE ON comments
+BEGIN
+    UPDATE comments SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
+END;
+
+-- Indexes for better performance
+CREATE INDEX idx_posts_created_at ON posts(created_at DESC);
+CREATE INDEX idx_comments_created_at ON comments(created_at DESC);
+CREATE INDEX idx_post_votes_post_id ON post_votes(post_id);
+CREATE INDEX idx_post_votes_user_id ON post_votes(user_id);
+CREATE INDEX idx_comment_votes_comment_id ON comment_votes(comment_id);
+CREATE INDEX idx_comment_votes_user_id ON comment_votes(user_id);
+CREATE INDEX idx_sessions_user_id ON sessions(user_id);
+CREATE INDEX idx_sessions_expires_at ON sessions(expires_at);

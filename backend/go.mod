@@ -1,5 +1,9 @@
-module forum-backend
+module forum/backend
 
-go 1.24.3
+go 1.22
 
-require github.com/mattn/go-sqlite3 v1.14.42 // indirect
+require (
+	github.com/google/uuid v1.5.0
+	github.com/mattn/go-sqlite3 v1.14.22
+	golang.org/x/crypto v0.17.0
+)
