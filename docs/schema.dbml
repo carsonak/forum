@@ -30,7 +30,7 @@ Table Post {
 Table PostReaction {
   UserID integer [not null, ref: > User.ID]
   PostID integer [not null, ref: > Post.ID]
-  Opinion varchar   // 'like', 'dislike', or null
+  LikeType varchar   // 'like', 'dislike', or null
   Emoji varchar     // The emoji character, or null
   CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
 
@@ -51,7 +51,7 @@ Table Comment {
 Table CommentReaction {
   UserID integer [not null, ref: > User.ID]
   CommentID integer [not null, ref: > Comment.ID]
-  Opinion varchar   // 'like', 'dislike', or null
+  LikeType varchar   // 'like', 'dislike', or null
   Emoji varchar     // The emoji character, or null
   CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
 
