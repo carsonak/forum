@@ -2,30 +2,30 @@ package database
 
 import (
 	"database/sql"
-	_ "github.com/mattn/go-sqlite3"
 	"os"
+
+	_ "github.com/mattn/go-sqlite3"
 )
 
-var DB *sql.DB
+type DBStorage struct{ DB *sql.DB }
 
-func InitDB() error {
-	var err error
-	DB, err = sql.Open("sqlite3", "./forum.db")
+func NewDBStorage(driverName, dataSourceName, schemaFile string) (*DBStorage, error) {
+	DB, err := sql.Open(driverName, dataSourceName)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	// Read schema file
-	schema, err := os.ReadFile("database/schema.sql")
+	schema, err := os.ReadFile(schemaFile)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	// Execute schema
 	_, err = DB.Exec(string(schema))
 	if err != nil {
-		return err
+		return nil, err
 	}
 
-	return nil
+	return &DBStorage{DB: DB}, nil
 }
