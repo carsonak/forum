@@ -1,5 +1,7 @@
 package services
 
+type UserStorage interface{}
+
 type UserService struct {
-	Db Storage
+	Db UserStorage
 }
