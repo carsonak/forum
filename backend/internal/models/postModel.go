@@ -7,7 +7,7 @@ type Post struct {
 	Title        string     `json:"title"`
 	Content      string     `json:"content"`
 	Author       PublicUser `json:"author"`
-	Categories   []Category `json:"category"`
+	Categories   []Category `json:"categories"`
 	Likes        int        `json:"likes"`
 	Dislikes     int        `json:"dislikes"`
 	CommentCount int        `json:"comment_count"`
