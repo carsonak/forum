@@ -3,7 +3,7 @@ package database
 import (
 	"database/sql"
 
-	"forum/backend/models"
+	"forum/backend/internal/models"
 )
 
 // GetAllPostsOrdered returns all posts ordered by creation date (newest first)
@@ -50,7 +50,7 @@ func (s *DBStorage) GetAllPostsOrdered() ([]models.Post, error) {
 // GetPostCategories returns category names for a post
 func (s *DBStorage) GetPostCategories(postID int) ([]string, error) {
 	query := `
-        SELECT c.name 
+        SELECT c.name
         FROM categories c
         JOIN post_categories pc ON c.id = pc.category_id
         WHERE pc.post_id = ?
@@ -159,7 +159,7 @@ func (s *DBStorage) DeletePost(postID int) error {
 // GetPostStats returns counts for a post
 func (s *DBStorage) GetPostStats(postID int) (likes, dislikes, comments int, err error) {
 	query := `
-        SELECT 
+        SELECT
             COALESCE(SUM(CASE WHEN vote_type = 1 THEN 1 ELSE 0 END), 0) as likes,
             COALESCE(SUM(CASE WHEN vote_type = -1 THEN 1 ELSE 0 END), 0) as dislikes,
             COUNT(DISTINCT c.id) as comments

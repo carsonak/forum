@@ -4,8 +4,8 @@ import (
 	"database/sql"
 	"time"
 
-	"forum/backend/models"
-	"forum/backend/utils"
+	"forum/backend/internal/models"
+	"forum/backend/internal/utils"
 )
 
 // CreateSession inserts a new session and returns the UUID

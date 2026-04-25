@@ -3,7 +3,7 @@ package database
 import (
 	"database/sql"
 
-	"forum/backend/models"
+	"forum/backend/internal/models"
 )
 
 // GetCommentsByPostID returns all comments on a specific post

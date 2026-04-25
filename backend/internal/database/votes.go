@@ -1,7 +1,7 @@
 package database
 
 import (
-	"database/sql"
+	"database/internal/sql"
 )
 
 // VoteOnPost adds, updates, or removes a vote on a post
@@ -16,7 +16,7 @@ func (s *DBStorage) VoteOnPost(userID, postID, voteType int) error {
 
 	// Insert or update vote
 	query := `
-        INSERT INTO post_votes (user_id, post_id, vote_type) 
+        INSERT INTO post_votes (user_id, post_id, vote_type)
         VALUES (?, ?, ?)
         ON CONFLICT(user_id, post_id) DO UPDATE SET vote_type = ?
     `
@@ -33,7 +33,7 @@ func (s *DBStorage) VoteOnComment(userID, commentID, voteType int) error {
 	}
 
 	query := `
-        INSERT INTO comment_votes (user_id, comment_id, vote_type) 
+        INSERT INTO comment_votes (user_id, comment_id, vote_type)
         VALUES (?, ?, ?)
         ON CONFLICT(user_id, comment_id) DO UPDATE SET vote_type = ?
     `
@@ -44,7 +44,7 @@ func (s *DBStorage) VoteOnComment(userID, commentID, voteType int) error {
 // GetPostVoteCount returns like and dislike counts for a post
 func (s *DBStorage) GetPostVoteCount(postID int) (likes, dislikes int, err error) {
 	query := `
-        SELECT 
+        SELECT
             COALESCE(SUM(CASE WHEN vote_type = 1 THEN 1 ELSE 0 END), 0) as likes,
             COALESCE(SUM(CASE WHEN vote_type = -1 THEN 1 ELSE 0 END), 0) as dislikes
         FROM post_votes
@@ -57,7 +57,7 @@ func (s *DBStorage) GetPostVoteCount(postID int) (likes, dislikes int, err error
 // GetCommentVoteCount returns like and dislike counts for a comment
 func (s *DBStorage) GetCommentVoteCount(commentID int) (likes, dislikes int, err error) {
 	query := `
-        SELECT 
+        SELECT
             COALESCE(SUM(CASE WHEN vote_type = 1 THEN 1 ELSE 0 END), 0) as likes,
             COALESCE(SUM(CASE WHEN vote_type = -1 THEN 1 ELSE 0 END), 0) as dislikes
         FROM comment_votes

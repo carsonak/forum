@@ -2,9 +2,8 @@ package main
 
 import (
 	"fmt"
+	"forum/backend/internal/database"
 	"log"
-
-	"forum/backend/database"
 )
 
 func main() {

@@ -1,7 +1,7 @@
 package database
 
 import (
-	"forum/backend/models"
+	"forum/backend/internal/models"
 )
 
 // GetAllCategories returns all categories

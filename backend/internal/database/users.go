@@ -3,7 +3,7 @@ package database
 import (
 	"database/sql"
 
-	"forum/backend/models"
+	"forum/backend/internal/models"
 )
 
 // GetAllUsers returns all users
