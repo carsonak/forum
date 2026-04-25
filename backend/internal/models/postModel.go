@@ -4,8 +4,8 @@ import "time"
 
 type Post struct {
 	ID           int        `json:"id"`
-	Title        string     `json:"title"`
 	Content      string     `json:"content"`
+	ImagePath    string     `json:"image_path"`
 	Author       PublicUser `json:"author"`
 	Categories   []Category `json:"categories"`
 	Likes        int        `json:"likes"`
