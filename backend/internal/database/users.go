@@ -19,7 +19,7 @@ func (s *DBStorage) GetAllUsers() ([]models.User, error) {
 	var users []models.User
 	for rows.Next() {
 		var user models.User
-		err := rows.Scan(&user.ID, &user.Email, &user.Username, &user.CreatedAt)
+		err := rows.Scan(&user.ID, &user.Username, &user.CreatedAt)
 		if err != nil {
 			return nil, err
 		}

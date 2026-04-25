@@ -1,7 +1,7 @@
 package database
 
 import (
-	"database/internal/sql"
+	"database/sql"
 )
 
 // VoteOnPost adds, updates, or removes a vote on a post
