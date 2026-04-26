@@ -20,21 +20,21 @@ func TestNewDBStorage_Success(t *testing.T) {
 		t.Fatalf("close schema file: %v", err)
 	}
 
-	st, err := NewSQLiteStore("sqlite3", ":memory:", f.Name())
+	db, err := NewSQLiteStore("sqlite3", ":memory:", f.Name())
 	if err != nil {
 		t.Fatalf("NewDBStorage returned error: %v", err)
 	}
-	if st == nil || st.DB == nil {
+	if db == nil || db.DB == nil {
 		t.Fatalf("expected non-nil DBStorage and DB")
 	}
-	defer st.DB.Close()
+	defer db.DB.Close()
 
 	// Verify we can insert and query the table created by the schema.
-	if _, err := st.DB.Exec("INSERT INTO users(name) VALUES(?)", "alice"); err != nil {
+	if _, err := db.DB.Exec("INSERT INTO users(name) VALUES(?)", "alice"); err != nil {
 		t.Fatalf("insert into users failed: %v", err)
 	}
 	var count int
-	if err := st.DB.QueryRow("SELECT COUNT(*) FROM users").Scan(&count); err != nil {
+	if err := db.DB.QueryRow("SELECT COUNT(*) FROM users").Scan(&count); err != nil {
 		t.Fatalf("query users failed: %v", err)
 	}
 	if count != 1 {
@@ -104,22 +104,22 @@ func TestNewDBStorage_DBPing(t *testing.T) {
 		t.Fatalf("close schema file: %v", err)
 	}
 
-	st, err := NewSQLiteStore("sqlite3", ":memory:", f.Name())
+	db, err := NewSQLiteStore("sqlite3", ":memory:", f.Name())
 	if err != nil {
 		t.Fatalf("NewDBStorage returned error: %v", err)
 	}
-	defer st.DB.Close()
+	defer db.DB.Close()
 
-	if err := st.DB.Ping(); err != nil {
+	if err := db.DB.Ping(); err != nil {
 		t.Fatalf("db ping failed: %v", err)
 	}
 
 	// ensure DB implements basic query
-	if _, err := st.DB.Exec("INSERT INTO pingtest DEFAULT VALUES"); err != nil {
+	if _, err := db.DB.Exec("INSERT INTO pingtest DEFAULT VALUES"); err != nil {
 		t.Fatalf("insert into pingtest failed: %v", err)
 	}
 	var cnt int
-	if err := st.DB.QueryRow("SELECT COUNT(*) FROM pingtest").Scan(&cnt); err != nil {
+	if err := db.DB.QueryRow("SELECT COUNT(*) FROM pingtest").Scan(&cnt); err != nil {
 		t.Fatalf("query pingtest failed: %v", err)
 	}
 	if cnt != 1 {

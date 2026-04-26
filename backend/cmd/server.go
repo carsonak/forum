@@ -13,5 +13,6 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
+
 	fmt.Println("Database initialized successfully!")
 }

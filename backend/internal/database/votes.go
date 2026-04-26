@@ -6,11 +6,11 @@ import (
 
 // VoteOnPost adds, updates, or removes a vote on a post
 // voteType: 1 = like, -1 = dislike, 0 = remove vote
-func (s *SQLiteStore) VoteOnPost(userID, postID, voteType int) error {
+func (db *SQLiteStore) VoteOnPost(userID, postID, voteType int) error {
 	if voteType == 0 {
 		// Remove vote
 		query := `DELETE FROM post_votes WHERE user_id = ? AND post_id = ?`
-		_, err := s.DB.Exec(query, userID, postID)
+		_, err := db.DB.Exec(query, userID, postID)
 		return err
 	}
 
@@ -20,15 +20,15 @@ func (s *SQLiteStore) VoteOnPost(userID, postID, voteType int) error {
         VALUES (?, ?, ?)
         ON CONFLICT(user_id, post_id) DO UPDATE SET vote_type = ?
     `
-	_, err := s.DB.Exec(query, userID, postID, voteType, voteType)
+	_, err := db.DB.Exec(query, userID, postID, voteType, voteType)
 	return err
 }
 
 // VoteOnComment adds, updates, or removes a vote on a comment
-func (s *SQLiteStore) VoteOnComment(userID, commentID, voteType int) error {
+func (db *SQLiteStore) VoteOnComment(userID, commentID, voteType int) error {
 	if voteType == 0 {
 		query := `DELETE FROM comment_votes WHERE user_id = ? AND comment_id = ?`
-		_, err := s.DB.Exec(query, userID, commentID)
+		_, err := db.DB.Exec(query, userID, commentID)
 		return err
 	}
 
@@ -37,12 +37,12 @@ func (s *SQLiteStore) VoteOnComment(userID, commentID, voteType int) error {
         VALUES (?, ?, ?)
         ON CONFLICT(user_id, comment_id) DO UPDATE SET vote_type = ?
     `
-	_, err := s.DB.Exec(query, userID, commentID, voteType, voteType)
+	_, err := db.DB.Exec(query, userID, commentID, voteType, voteType)
 	return err
 }
 
 // GetPostVoteCount returns like and dislike counts for a post
-func (s *SQLiteStore) GetPostVoteCount(postID int) (likes, dislikes int, err error) {
+func (db *SQLiteStore) GetPostVoteCount(postID int) (likes, dislikes int, err error) {
 	query := `
         SELECT
             COALESCE(SUM(CASE WHEN vote_type = 1 THEN 1 ELSE 0 END), 0) as likes,
@@ -50,12 +50,12 @@ func (s *SQLiteStore) GetPostVoteCount(postID int) (likes, dislikes int, err err
         FROM post_votes
         WHERE post_id = ?
     `
-	err = s.DB.QueryRow(query, postID).Scan(&likes, &dislikes)
+	err = db.DB.QueryRow(query, postID).Scan(&likes, &dislikes)
 	return
 }
 
 // GetCommentVoteCount returns like and dislike counts for a comment
-func (s *SQLiteStore) GetCommentVoteCount(commentID int) (likes, dislikes int, err error) {
+func (db *SQLiteStore) GetCommentVoteCount(commentID int) (likes, dislikes int, err error) {
 	query := `
         SELECT
             COALESCE(SUM(CASE WHEN vote_type = 1 THEN 1 ELSE 0 END), 0) as likes,
@@ -63,14 +63,14 @@ func (s *SQLiteStore) GetCommentVoteCount(commentID int) (likes, dislikes int, e
         FROM comment_votes
         WHERE comment_id = ?
     `
-	err = s.DB.QueryRow(query, commentID).Scan(&likes, &dislikes)
+	err = db.DB.QueryRow(query, commentID).Scan(&likes, &dislikes)
 	return
 }
 
 // GetUserPostVote returns the vote type for a user on a post
-func (s *SQLiteStore) GetUserPostVote(userID, postID int) (voteType int, err error) {
+func (db *SQLiteStore) GetUserPostVote(userID, postID int) (voteType int, err error) {
 	query := `SELECT vote_type FROM post_votes WHERE user_id = ? AND post_id = ?`
-	err = s.DB.QueryRow(query, userID, postID).Scan(&voteType)
+	err = db.DB.QueryRow(query, userID, postID).Scan(&voteType)
 	if err == sql.ErrNoRows {
 		return 0, nil // No vote found
 	}
@@ -78,9 +78,9 @@ func (s *SQLiteStore) GetUserPostVote(userID, postID int) (voteType int, err err
 }
 
 // GetUserCommentVote returns the vote type for a user on a comment
-func (s *SQLiteStore) GetUserCommentVote(userID, commentID int) (voteType int, err error) {
+func (db *SQLiteStore) GetUserCommentVote(userID, commentID int) (voteType int, err error) {
 	query := `SELECT vote_type FROM comment_votes WHERE user_id = ? AND comment_id = ?`
-	err = s.DB.QueryRow(query, userID, commentID).Scan(&voteType)
+	err = db.DB.QueryRow(query, userID, commentID).Scan(&voteType)
 	if err == sql.ErrNoRows {
 		return 0, nil
 	}

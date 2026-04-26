@@ -7,7 +7,7 @@ import (
 )
 
 // GetCommentsByPostID returns all comments on a specific post
-func (s *SQLiteStore) GetCommentsByPostID(postID int) ([]models.Comment, error) {
+func (db *SQLiteStore) GetCommentsByPostID(postID int) ([]models.Comment, error) {
 	query := `
         SELECT c.id, c.post_id, c.user_id, u.username, c.content, c.created_at, c.updated_at,
                COALESCE(SUM(CASE WHEN cv.vote_type = 1 THEN 1 ELSE 0 END), 0) as like_count,
@@ -20,7 +20,7 @@ func (s *SQLiteStore) GetCommentsByPostID(postID int) ([]models.Comment, error) 
         ORDER BY c.created_at ASC
     `
 
-	rows, err := s.DB.Query(query, postID)
+	rows, err := db.Query(query, postID)
 	if err != nil {
 		return nil, err
 	}
@@ -40,9 +40,9 @@ func (s *SQLiteStore) GetCommentsByPostID(postID int) ([]models.Comment, error) 
 }
 
 // CreateComment inserts a new comment on a post
-func (s *SQLiteStore) CreateComment(postID, userID int, content string) (int64, error) {
+func (db *SQLiteStore) CreateComment(postID, userID int, content string) (int64, error) {
 	query := `INSERT INTO comments (post_id, user_id, content) VALUES (?, ?, ?)`
-	result, err := s.DB.Exec(query, postID, userID, content)
+	result, err := db.Exec(query, postID, userID, content)
 	if err != nil {
 		return 0, err
 	}
@@ -50,25 +50,25 @@ func (s *SQLiteStore) CreateComment(postID, userID int, content string) (int64, 
 }
 
 // UpdateComment updates a specific comment
-func (s *SQLiteStore) UpdateComment(commentID int, content string) error {
+func (db *SQLiteStore) UpdateComment(commentID int, content string) error {
 	query := `UPDATE comments SET content = ? WHERE id = ?`
-	_, err := s.DB.Exec(query, content, commentID)
+	_, err := db.Exec(query, content, commentID)
 	return err
 }
 
 // DeleteComment deletes a specific comment
-func (s *SQLiteStore) DeleteComment(commentID int) error {
+func (db *SQLiteStore) DeleteComment(commentID int) error {
 	query := `DELETE FROM comments WHERE id = ?`
-	_, err := s.DB.Exec(query, commentID)
+	_, err := db.Exec(query, commentID)
 	return err
 }
 
 // GetCommentByID retrieves a specific comment (for ownership checks)
-func (s *SQLiteStore) GetCommentByID(commentID int) (*models.Comment, error) {
+func (db *SQLiteStore) GetCommentByID(commentID int) (*models.Comment, error) {
 	query := `SELECT id, post_id, user_id, content FROM comments WHERE id = ?`
 
 	var comment models.Comment
-	err := s.DB.QueryRow(query, commentID).Scan(&comment.ID, &comment.PostID, &comment.UserID, &comment.Content)
+	err := db.QueryRow(query, commentID).Scan(&comment.ID, &comment.PostID, &comment.UserID, &comment.Content)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil

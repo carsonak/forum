@@ -5,10 +5,10 @@ import (
 )
 
 // GetAllCategories returns all categories
-func (s *SQLiteStore) GetAllCategories() ([]models.Category, error) {
+func (db *SQLiteStore) GetAllCategories() ([]models.Category, error) {
 	query := `SELECT id, name FROM categories ORDER BY name`
 
-	rows, err := s.DB.Query(query)
+	rows, err := db.Query(query)
 	if err != nil {
 		return nil, err
 	}
@@ -27,7 +27,7 @@ func (s *SQLiteStore) GetAllCategories() ([]models.Category, error) {
 }
 
 // GetPostsByCategory returns all posts in a specific category
-func (s *SQLiteStore) GetPostsByCategory(categoryID int) ([]models.Post, error) {
+func (db *SQLiteStore) GetPostsByCategory(categoryID int) ([]models.Post, error) {
 	query := `
         SELECT DISTINCT p.id, p.user_id, u.username, p.title, p.content, p.created_at, p.updated_at,
                COUNT(DISTINCT c.id) as comment_count,
@@ -43,7 +43,7 @@ func (s *SQLiteStore) GetPostsByCategory(categoryID int) ([]models.Post, error) 
         ORDER BY p.created_at DESC
     `
 
-	rows, err := s.DB.Query(query, categoryID)
+	rows, err := db.Query(query, categoryID)
 	if err != nil {
 		return nil, err
 	}
@@ -63,9 +63,9 @@ func (s *SQLiteStore) GetPostsByCategory(categoryID int) ([]models.Post, error) 
 }
 
 // CreateCategory creates a new category (admin function)
-func (s *SQLiteStore) CreateCategory(name string) (int64, error) {
+func (db *SQLiteStore) CreateCategory(name string) (int64, error) {
 	query := `INSERT INTO categories (name) VALUES (?)`
-	result, err := s.DB.Exec(query, name)
+	result, err := db.Exec(query, name)
 	if err != nil {
 		return 0, err
 	}

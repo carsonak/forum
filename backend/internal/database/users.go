@@ -7,10 +7,10 @@ import (
 )
 
 // GetAllUsers returns all users
-func (s *SQLiteStore) GetAllUsers() ([]models.User, error) {
+func (db *SQLiteStore) GetAllUsers() ([]models.User, error) {
 	query := `SELECT id, email, username, created_at FROM users ORDER BY created_at DESC`
 
-	rows, err := s.DB.Query(query)
+	rows, err := db.DB.Query(query)
 	if err != nil {
 		return nil, err
 	}
@@ -29,10 +29,10 @@ func (s *SQLiteStore) GetAllUsers() ([]models.User, error) {
 }
 
 // CreateUser inserts a new user
-func (s *SQLiteStore) CreateUser(email, username, passwordHash string) (int64, error) {
+func (db *SQLiteStore) CreateUser(email, username, passwordHash string) (int64, error) {
 	query := `INSERT INTO users (email, username, password) VALUES (?, ?, ?)`
 
-	result, err := s.DB.Exec(query, email, username, passwordHash)
+	result, err := db.DB.Exec(query, email, username, passwordHash)
 	if err != nil {
 		return 0, err
 	}
@@ -42,11 +42,11 @@ func (s *SQLiteStore) CreateUser(email, username, passwordHash string) (int64, e
 }
 
 // GetUserByID retrieves a user by ID
-func (s *SQLiteStore) GetUserByID(userID int) (*models.User, error) {
+func (db *SQLiteStore) GetUserByID(userID int) (*models.User, error) {
 	query := `SELECT id, email, username, created_at FROM users WHERE id = ?`
 
 	var user models.User
-	err := s.DB.QueryRow(query, userID).Scan(&user.ID, &user.Email, &user.Username, &user.CreatedAt)
+	err := db.DB.QueryRow(query, userID).Scan(&user.ID, &user.Email, &user.Username, &user.CreatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
@@ -57,11 +57,11 @@ func (s *SQLiteStore) GetUserByID(userID int) (*models.User, error) {
 }
 
 // GetUserByEmail retrieves a user by email (for login)
-func (s *SQLiteStore) GetUserByEmail(email string) (*models.User, error) {
+func (db *SQLiteStore) GetUserByEmail(email string) (*models.User, error) {
 	query := `SELECT id, email, username, password, created_at FROM users WHERE email = ?`
 
 	var user models.User
-	err := s.DB.QueryRow(query, email).Scan(&user.ID, &user.Email, &user.Username, &user.Password, &user.CreatedAt)
+	err := db.DB.QueryRow(query, email).Scan(&user.ID, &user.Email, &user.Username, &user.Password, &user.CreatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
@@ -72,11 +72,11 @@ func (s *SQLiteStore) GetUserByEmail(email string) (*models.User, error) {
 }
 
 // GetUserByUsername retrieves a user by username (for registration check)
-func (s *SQLiteStore) GetUserByUsername(username string) (*models.User, error) {
+func (db *SQLiteStore) GetUserByUsername(username string) (*models.User, error) {
 	query := `SELECT id, email, username, created_at FROM users WHERE username = ?`
 
 	var user models.User
-	err := s.DB.QueryRow(query, username).Scan(&user.ID, &user.Email, &user.Username, &user.CreatedAt)
+	err := db.DB.QueryRow(query, username).Scan(&user.ID, &user.Email, &user.Username, &user.CreatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
@@ -87,7 +87,7 @@ func (s *SQLiteStore) GetUserByUsername(username string) (*models.User, error) {
 }
 
 // GetUserPosts gets all posts by a user
-func (s *SQLiteStore) GetUserPosts(userID int) ([]models.Post, error) {
+func (db *SQLiteStore) GetUserPosts(userID int) ([]models.Post, error) {
 	query := `
         SELECT p.id, p.user_id, u.username, p.title, p.content, p.created_at, p.updated_at,
                COUNT(DISTINCT c.id) as comment_count,
@@ -102,7 +102,7 @@ func (s *SQLiteStore) GetUserPosts(userID int) ([]models.Post, error) {
         ORDER BY p.created_at DESC
     `
 
-	rows, err := s.DB.Query(query, userID)
+	rows, err := db.DB.Query(query, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -122,7 +122,7 @@ func (s *SQLiteStore) GetUserPosts(userID int) ([]models.Post, error) {
 }
 
 // GetUserComments gets all comments by a user
-func (s *SQLiteStore) GetUserComments(userID int) ([]models.Comment, error) {
+func (db *SQLiteStore) GetUserComments(userID int) ([]models.Comment, error) {
 	query := `
         SELECT c.id, c.post_id, c.user_id, u.username, c.content, c.created_at, c.updated_at,
                COALESCE(SUM(CASE WHEN cv.vote_type = 1 THEN 1 ELSE 0 END), 0) as like_count,
@@ -135,7 +135,7 @@ func (s *SQLiteStore) GetUserComments(userID int) ([]models.Comment, error) {
         ORDER BY c.created_at DESC
     `
 
-	rows, err := s.DB.Query(query, userID)
+	rows, err := db.DB.Query(query, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -155,7 +155,7 @@ func (s *SQLiteStore) GetUserComments(userID int) ([]models.Comment, error) {
 }
 
 // GetUserLikes gets all posts liked by a user
-func (s *SQLiteStore) GetUserLikes(userID int) ([]models.Post, error) {
+func (db *SQLiteStore) GetUserLikes(userID int) ([]models.Post, error) {
 	query := `
         SELECT p.id, p.user_id, u.username, p.title, p.content, p.created_at, p.updated_at,
                COUNT(DISTINCT c.id) as comment_count,
@@ -171,7 +171,7 @@ func (s *SQLiteStore) GetUserLikes(userID int) ([]models.Post, error) {
         ORDER BY pv.created_at DESC
     `
 
-	rows, err := s.DB.Query(query, userID)
+	rows, err := db.DB.Query(query, userID)
 	if err != nil {
 		return nil, err
 	}
