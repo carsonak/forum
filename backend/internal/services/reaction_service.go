@@ -2,7 +2,7 @@ package services
 
 import "forum/backend/internal/models"
 
-type ReactionStorage interface {
+type ReactionStorer interface {
 	VoteOnPost(userID, postID, voteType int) error
 	VoteOnComment(userID, commentID, voteType int) error
 
@@ -14,13 +14,21 @@ type ReactionStorage interface {
 }
 
 type ReactionService struct {
-	Db ReactionStorage
+	Db ReactionStorer
 }
 
 func (s *ReactionService) ReactToPost(userID, postID int, reactionType string) (*models.Post, error) {
 	panic("Not Implemented")
 }
 
+func (s *ReactionService) RemovePostReaction(userID, postID int) (*models.Post, error) {
+	panic("Not Implemented")
+}
+
 func (s *ReactionService) ReactToComment(userID, postID, commentID int, reactionType string) (*models.Comment, error) {
+	panic("Not Implemented")
+}
+
+func (s *ReactionService) RemoveCommentReaction(userID, commentID int) (*models.Comment, error) {
 	panic("Not Implemented")
 }

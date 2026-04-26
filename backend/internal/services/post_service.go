@@ -2,7 +2,7 @@ package services
 
 import "forum/backend/internal/models"
 
-type PostStorage interface {
+type PostStorer interface {
 	CreatePost(userID int, imagePath, content string, categoryIDs []int) (int64, error)
 	UpdatePost(postID int, imagePath, content string) error
 	DeletePost(postID int) error
@@ -16,7 +16,7 @@ type PostStorage interface {
 }
 
 type PostService struct {
-	Db PostStorage
+	Db PostStorer
 }
 
 func (s *PostService) CreatePost(userID int, imagePath, content string, categoryIDs []int) (*models.Post, error) {

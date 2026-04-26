@@ -2,7 +2,7 @@ package services
 
 import "forum/backend/internal/models"
 
-type CommentStorage interface {
+type CommentStorer interface {
 	CreateComment(postID, userID int, content string) (int64, error)
 	UpdateComment(commentID int, content string) error
 	DeleteComment(commentID int) error
@@ -12,7 +12,7 @@ type CommentStorage interface {
 }
 
 type CommentService struct {
-	Db CommentStorage
+	Db CommentStorer
 }
 
 func (s *CommentService) CreateComment(postID, userID int, content string) (*models.Comment, error) {

@@ -2,14 +2,20 @@ package handlers
 
 import "net/http"
 
-func SignUpHandler(w http.ResponseWriter, r *http.Request) {
+// AuthHandler handles authentication endpoints.
+type AuthHandler struct {
+	UserService    UserServicer
+	SessionService SessionServicer
+}
+
+func (h *AuthHandler) HandleSignUp(w http.ResponseWriter, r *http.Request) {
 	panic("Not Implemented")
 }
 
-func LoginHandler(w http.ResponseWriter, r *http.Request) {
+func (h *AuthHandler) HandleLogin(w http.ResponseWriter, r *http.Request) {
 	panic("Not Implemented")
 }
 
-func LogoutHandler(w http.ResponseWriter, r *http.Request) {
+func (h *AuthHandler) HandleLogout(w http.ResponseWriter, r *http.Request) {
 	panic("Not Implemented")
 }

@@ -2,10 +2,39 @@ package handlers
 
 import "net/http"
 
-func UsersHandler(w http.ResponseWriter, r *http.Request) {
+// UserHandler handles user profile endpoints.
+type UserHandler struct {
+	UserService UserServicer
+}
+
+func (h *UserHandler) HandleGetUsers(w http.ResponseWriter, r *http.Request) {
 	panic("Not Implemented")
 }
 
-func MeHandler(w http.ResponseWriter, r *http.Request) {
+func (h *UserHandler) HandleGetUser(w http.ResponseWriter, r *http.Request) {
+	panic("Not Implemented")
+}
+
+func (h *UserHandler) HandleGetMe(w http.ResponseWriter, r *http.Request) {
+	panic("Not Implemented")
+}
+
+func (h *UserHandler) HandleUpdateMe(w http.ResponseWriter, r *http.Request) {
+	panic("Not Implemented")
+}
+
+func (h *UserHandler) HandleDeleteMe(w http.ResponseWriter, r *http.Request) {
+	panic("Not Implemented")
+}
+
+func (h *UserHandler) HandleGetMePosts(w http.ResponseWriter, r *http.Request) {
+	panic("Not Implemented")
+}
+
+func (h *UserHandler) HandleGetMeComments(w http.ResponseWriter, r *http.Request) {
+	panic("Not Implemented")
+}
+
+func (h *UserHandler) HandleGetMeLikes(w http.ResponseWriter, r *http.Request) {
 	panic("Not Implemented")
 }

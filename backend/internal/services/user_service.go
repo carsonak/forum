@@ -2,10 +2,9 @@ package services
 
 import (
 	"forum/backend/internal/models"
-	"forum/backend/internal/transport"
 )
 
-type UserStorage interface {
+type UserStorer interface {
 	CreateUser(email, username, avatarPath, passwordHash string) (int64, error)
 	UpdateUser(userID int, username, email, avatarPath, passwordHash *string) error
 	DeleteUser(userID int) error
@@ -20,27 +19,7 @@ type UserStorage interface {
 }
 
 type UserService struct {
-	Db UserStorage
-}
-
-func userToPublicUser(user models.User) *transport.PublicUser {
-	return &transport.PublicUser{
-		ID:         user.ID,
-		Username:   user.Username,
-		AvatarPath: user.AvatarPath,
-		CreatedAt:  user.CreatedAt,
-	}
-}
-
-func userToPrivateUser(user models.User) *transport.PrivateUser {
-	return &transport.PrivateUser{
-		ID:         user.ID,
-		Username:   user.Username,
-		Email:      user.Email,
-		Password:   user.Password,
-		AvatarPath: user.AvatarPath,
-		CreatedAt:  user.CreatedAt,
-	}
+	Db UserStorer
 }
 
 func (s *UserService) SignUp(email, username, password string) (*models.User, error) {

@@ -6,7 +6,7 @@ import (
 	"forum/backend/internal/models"
 )
 
-type SessionStorage interface {
+type SessionStorer interface {
 	CreateSession(userID int, duration time.Duration) (string, error)
 	DeleteSession(sessionID string) error
 	DeleteExpiredSessions() error
@@ -17,7 +17,8 @@ type SessionStorage interface {
 }
 
 type SessionService struct {
-	Db SessionStorage
+	Db              SessionStorer
+	SessionDuration time.Duration
 }
 
 func (s *SessionService) CreateUserSession(userID int) (string, error) {

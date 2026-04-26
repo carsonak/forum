@@ -286,7 +286,7 @@
           "name": "id",
           "in": "path",
           "required": true,
-          "description": "Unique ID of the user.",
+          "description": "Unique ID of the category.",
           "schema": { "type": "integer", "examples": [23] }
         }
       ],
