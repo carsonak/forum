@@ -7,7 +7,7 @@ Table User {
   ID integer [primary key, increment]
   UserName varchar [unique, not null]
   Email varchar [unique, not null]
-  Avatar varchar [not null]           // path to the user's profile picture
+  AvatarPath varchar [not null]           // path to the user's profile picture
   Password varchar [not null]         // Stored as a bcrypt hash
   CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
 }
@@ -22,7 +22,7 @@ Table Session {
 Table Post {
   ID integer [primary key, increment]
   UserID integer [not null, ref: > User.ID]
-  Image varchar // relative path to an image
+  ImagePath varchar // relative path to an image
   Content text [not null]
   CreatedAt datetime [default: `CURRENT_TIMESTAMP`]
   UpdatedAt datetime [default: `CURRENT_TIMESTAMP`]
