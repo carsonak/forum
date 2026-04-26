@@ -2,13 +2,14 @@ package main
 
 import (
 	"fmt"
-	"forum/backend/internal/database"
 	"log"
+
+	"forum/backend/internal/database"
 )
 
 func main() {
 	fmt.Println("Initializing database...")
-	_, err := database.NewDBStorage("sqlite3", "./forum.db", "./database/schema.sql")
+	_, err := database.NewSQLiteStore("sqlite3", "./forum.db", "./database/schema.sql")
 	if err != nil {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}

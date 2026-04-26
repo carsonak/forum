@@ -20,7 +20,7 @@ func TestNewDBStorage_Success(t *testing.T) {
 		t.Fatalf("close schema file: %v", err)
 	}
 
-	st, err := NewDBStorage("sqlite3", ":memory:", f.Name())
+	st, err := NewSQLiteStore("sqlite3", ":memory:", f.Name())
 	if err != nil {
 		t.Fatalf("NewDBStorage returned error: %v", err)
 	}
@@ -43,7 +43,7 @@ func TestNewDBStorage_Success(t *testing.T) {
 }
 
 func TestNewDBStorage_MissingSchemaFile(t *testing.T) {
-	_, err := NewDBStorage("sqlite3", ":memory:", "does-not-exist.sql")
+	_, err := NewSQLiteStore("sqlite3", ":memory:", "does-not-exist.sql")
 	if err == nil {
 		t.Fatalf("expected error for missing schema file, got nil")
 	}
@@ -63,7 +63,7 @@ func TestNewDBStorage_InvalidSQL(t *testing.T) {
 		t.Fatalf("close schema file: %v", err)
 	}
 
-	_, err = NewDBStorage("sqlite3", ":memory:", f.Name())
+	_, err = NewSQLiteStore("sqlite3", ":memory:", f.Name())
 	if err == nil {
 		t.Fatalf("expected error for invalid SQL schema, got nil")
 	}
@@ -83,7 +83,7 @@ func TestNewDBStorage_UnknownDriver(t *testing.T) {
 		t.Fatalf("close schema file: %v", err)
 	}
 
-	_, err = NewDBStorage("unknown_driver_foobar", "dsn", f.Name())
+	_, err = NewSQLiteStore("unknown_driver_foobar", "dsn", f.Name())
 	if err == nil {
 		t.Fatalf("expected error for unknown driver, got nil")
 	}
@@ -104,7 +104,7 @@ func TestNewDBStorage_DBPing(t *testing.T) {
 		t.Fatalf("close schema file: %v", err)
 	}
 
-	st, err := NewDBStorage("sqlite3", ":memory:", f.Name())
+	st, err := NewSQLiteStore("sqlite3", ":memory:", f.Name())
 	if err != nil {
 		t.Fatalf("NewDBStorage returned error: %v", err)
 	}

@@ -7,9 +7,9 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
-type DBStorage struct{ DB *sql.DB }
+type SQLiteStore struct{ DB *sql.DB }
 
-func NewDBStorage(driverName, dataSourceName, schemaFile string) (*DBStorage, error) {
+func NewSQLiteStore(driverName, dataSourceName, schemaFile string) (*SQLiteStore, error) {
 	DB, err := sql.Open(driverName, dataSourceName)
 	if err != nil {
 		return nil, err
@@ -27,5 +27,5 @@ func NewDBStorage(driverName, dataSourceName, schemaFile string) (*DBStorage, er
 		return nil, err
 	}
 
-	return &DBStorage{DB: DB}, nil
+	return &SQLiteStore{DB: DB}, nil
 }

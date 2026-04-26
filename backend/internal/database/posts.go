@@ -7,7 +7,7 @@ import (
 )
 
 // GetAllPostsOrdered returns all posts ordered by creation date (newest first)
-func (s *DBStorage) GetAllPostsOrdered() ([]models.Post, error) {
+func (s *SQLiteStore) GetAllPostsOrdered() ([]models.Post, error) {
 	query := `
         SELECT p.id, p.user_id, u.username, p.title, p.content, p.created_at, p.updated_at,
                COUNT(DISTINCT c.id) as comment_count,
@@ -48,7 +48,7 @@ func (s *DBStorage) GetAllPostsOrdered() ([]models.Post, error) {
 }
 
 // GetPostCategories returns category names for a post
-func (s *DBStorage) GetPostCategories(postID int) ([]string, error) {
+func (s *SQLiteStore) GetPostCategories(postID int) ([]string, error) {
 	query := `
         SELECT c.name
         FROM categories c
@@ -74,7 +74,7 @@ func (s *DBStorage) GetPostCategories(postID int) ([]string, error) {
 }
 
 // CreatePost inserts a new post with categories
-func (s *DBStorage) CreatePost(userID int, title, content string, categoryIDs []int) (int64, error) {
+func (s *SQLiteStore) CreatePost(userID int, title, content string, categoryIDs []int) (int64, error) {
 	// Start a transaction
 	tx, err := s.DB.Begin()
 	if err != nil {
@@ -111,7 +111,7 @@ func (s *DBStorage) CreatePost(userID int, title, content string, categoryIDs []
 }
 
 // GetPostByID retrieves a specific post by ID
-func (s *DBStorage) GetPostByID(postID int) (*models.Post, error) {
+func (s *SQLiteStore) GetPostByID(postID int) (*models.Post, error) {
 	query := `
         SELECT p.id, p.user_id, u.username, p.title, p.content, p.created_at, p.updated_at,
                COUNT(DISTINCT c.id) as comment_count,
@@ -143,21 +143,21 @@ func (s *DBStorage) GetPostByID(postID int) (*models.Post, error) {
 }
 
 // UpdatePost updates a post's title and content
-func (s *DBStorage) UpdatePost(postID int, title, content string) error {
+func (s *SQLiteStore) UpdatePost(postID int, title, content string) error {
 	query := `UPDATE posts SET title = ?, content = ? WHERE id = ?`
 	_, err := s.DB.Exec(query, title, content, postID)
 	return err
 }
 
 // DeletePost deletes a post (cascade will delete comments and votes)
-func (s *DBStorage) DeletePost(postID int) error {
+func (s *SQLiteStore) DeletePost(postID int) error {
 	query := `DELETE FROM posts WHERE id = ?`
 	_, err := s.DB.Exec(query, postID)
 	return err
 }
 
 // GetPostStats returns counts for a post
-func (s *DBStorage) GetPostStats(postID int) (likes, dislikes, comments int, err error) {
+func (s *SQLiteStore) GetPostStats(postID int) (likes, dislikes, comments int, err error) {
 	query := `
         SELECT
             COALESCE(SUM(CASE WHEN vote_type = 1 THEN 1 ELSE 0 END), 0) as likes,
