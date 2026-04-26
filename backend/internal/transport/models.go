@@ -21,7 +21,7 @@ type Comment struct {
 type Post struct {
 	ID           int        `json:"id"`
 	Content      string     `json:"content"`
-	ImagePath    string     `json:"image_path"`
+	ImagePath    string     `json:"image_path,omitempty"`
 	Author       PublicUser `json:"author"`
 	Categories   []Category `json:"categories"`
 	Likes        int        `json:"likes"`
