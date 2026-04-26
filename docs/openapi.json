@@ -14,7 +14,11 @@
   "tags": [
     {
       "name": "Users",
-      "description": "User registration, authentication, and profile management"
+      "description": "User profile management"
+    },
+    {
+      "name": "Auth",
+      "description": "User registration and authentication"
     },
     {
       "name": "Posts",
@@ -328,9 +332,9 @@
         }
       }
     },
-    "/users/signup": {
+    "/auth/signup": {
       "post": {
-        "tags": ["Users"],
+        "tags": ["Auth"],
         "summary": "Register a new user",
         "description": "Creates a new user account. Both the email and username must be unique. Passwords are stored encrypted using bcrypt.",
         "requestBody": {
@@ -386,9 +390,9 @@
         }
       }
     },
-    "/users/login": {
+    "/auth/login": {
       "post": {
-        "tags": ["Users"],
+        "tags": ["Auth"],
         "summary": "Login and establish a session",
         "description": "Authenticates a user with their email and password. On success, a `session_token` cookie containing a UUID is set. Each user may only have one active session at a time; logging in invalidates any previous session for that user.",
         "requestBody": {
@@ -545,9 +549,9 @@
         }
       }
     },
-    "/users/me/logout": {
+    "/auth/logout": {
       "post": {
-        "tags": ["Users"],
+        "tags": ["Auth"],
         "summary": "Logout the current authenticated user",
         "description": "Invalidates the current session. The `session_token` cookie is cleared. The user must log in again to create a new session.",
         "security": [{ "cookieAuth": [] }],
@@ -820,10 +824,10 @@
           "schema": { "type": "integer", "examples": [42] }
         }
       ],
-      "post": {
+      "put": {
         "tags": ["Reactions"],
         "summary": "React to a post (like / dislike)",
-        "description": "Adds, toggles, or removes a reaction on a post for the authenticated user. Sending the same reaction type again removes it (toggle). Sending the opposite type switches it. A post cannot be liked and disliked simultaneously by the same user.",
+        "description": "Upserts a reaction (like/dislike) on a post for the authenticated user, maintaining toggling behavior. Sending the same reaction type again removes it (toggle). Sending the opposite type switches it. A post cannot be liked and disliked simultaneously by the same user.",
         "security": [{ "cookieAuth": [] }],
         "requestBody": {
           "required": true,
@@ -843,6 +847,25 @@
             }
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      },
+      "delete": {
+        "tags": ["Reactions"],
+        "summary": "Remove a reaction from a post",
+        "description": "Removes the user's reaction from the post without toggling behavior.",
+        "security": [{ "cookieAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Reaction removed. Returns the updated post with new like/dislike counts.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Post" }
+              }
+            }
+          },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "404": { "$ref": "#/components/responses/NotFound" },
           "500": { "$ref": "#/components/responses/InternalServerError" }
@@ -927,15 +950,8 @@
         }
       }
     },
-    "/posts/{post_id}/comments/{comment_id}": {
+    "/comments/{comment_id}": {
       "parameters": [
-        {
-          "name": "post_id",
-          "in": "path",
-          "required": true,
-          "description": "Unique ID of the post.",
-          "schema": { "type": "integer", "examples": [42] }
-        },
         {
           "name": "comment_id",
           "in": "path",
@@ -996,15 +1012,8 @@
         }
       }
     },
-    "/posts/{post_id}/comments/{comment_id}/reaction": {
+    "/comments/{comment_id}/reaction": {
       "parameters": [
-        {
-          "name": "post_id",
-          "in": "path",
-          "required": true,
-          "description": "Unique ID of the post.",
-          "schema": { "type": "integer", "examples": [42] }
-        },
         {
           "name": "comment_id",
           "in": "path",
@@ -1013,10 +1022,10 @@
           "schema": { "type": "integer", "examples": [7] }
         }
       ],
-      "post": {
+      "put": {
         "tags": ["Reactions"],
         "summary": "React to a comment (like / dislike)",
-        "description": "Adds, toggles, or removes a reaction on a comment for the authenticated user. Sending the same reaction type again removes it (toggle). Sending the opposite type switches it. A comment cannot be liked and disliked simultaneously by the same user.",
+        "description": "Upserts a reaction (like/dislike) on a comment for the authenticated user, maintaining toggling behavior. Sending the same reaction type again removes it (toggle). Sending the opposite type switches it. A comment cannot be liked and disliked simultaneously by the same user.",
         "security": [{ "cookieAuth": [] }],
         "requestBody": {
           "required": true,
@@ -1039,6 +1048,55 @@
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "404": { "$ref": "#/components/responses/NotFound" },
           "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      },
+      "delete": {
+        "tags": ["Reactions"],
+        "summary": "Remove a reaction from a comment",
+        "description": "Removes the user's reaction from the comment without toggling behavior.",
+        "security": [{ "cookieAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Reaction removed. Returns the updated comment with new like/dislike counts.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Comment" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      }
+    },
+    "/uploads/{filePath}": {
+      "parameters": [
+        {
+          "name": "filePath",
+          "in": "path",
+          "required": true,
+          "description": "The path to the uploaded image file.",
+          "schema": { "type": "string" }
+        }
+      ],
+      "get": {
+        "tags": ["Uploads"],
+        "summary": "Retrieve an uploaded image",
+        "description": "Returns the requested uploaded image.",
+        "responses": {
+          "200": {
+            "description": "The requested image file.",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
         }
       }
     }
