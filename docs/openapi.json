@@ -12,11 +12,30 @@
     }
   ],
   "tags": [
-    { "name": "Users", "description": "User registration, authentication, and profile management" },
-    { "name": "Posts", "description": "Creating, reading, updating, and deleting forum posts" },
-    { "name": "Comments", "description": "Creating, reading, updating, and deleting comments on posts" },
-    { "name": "Reactions", "description": "Liking and disliking posts and comments" },
-    { "name": "Categories", "description": "Fetching available post categories" }
+    {
+      "name": "Users",
+      "description": "User profile management"
+    },
+    {
+      "name": "Auth",
+      "description": "User registration and authentication"
+    },
+    {
+      "name": "Posts",
+      "description": "Creating, reading, updating, and deleting forum posts"
+    },
+    {
+      "name": "Comments",
+      "description": "Creating, reading, updating, and deleting comments on posts"
+    },
+    {
+      "name": "Reactions",
+      "description": "Liking and disliking posts and comments"
+    },
+    {
+      "name": "Categories",
+      "description": "Fetching available post categories and posts in categories"
+    }
   ],
   "components": {
     "securitySchemes": {
@@ -34,10 +53,16 @@
         "properties": {
           "id": { "type": "integer" },
           "username": { "type": "string" },
+          "avatar_path": { "type": "string", "format": "uri-reference" },
           "created_at": { "type": "string", "format": "date-time" }
         },
         "examples": [
-          { "id": 1, "username": "john_doe", "created_at": "2024-01-15T10:30:00Z" }
+          {
+            "id": 1,
+            "username": "john_doe",
+            "avatar_path": "/uploads/avatars/550e8400-e29b-41d4-a716-446655440000.png",
+            "created_at": "2024-01-15T10:30:00Z"
+          }
         ]
       },
       "PrivateUser": {
@@ -47,17 +72,24 @@
           "id": { "type": "integer" },
           "username": { "type": "string" },
           "email": { "type": "string", "format": "email" },
+          "avatar_path": { "type": "string", "format": "uri-reference" },
           "created_at": { "type": "string", "format": "date-time" }
         },
         "examples": [
-          { "id": 1, "username": "john_doe", "email": "john@example.com", "created_at": "2024-01-15T10:30:00Z" }
+          {
+            "id": 1,
+            "username": "john_doe",
+            "email": "john@example.com",
+            "avatar_path": "/uploads/avatars/550e8400-e29b-41d4-a716-446655440000.png",
+            "created_at": "2024-01-15T10:30:00Z"
+          }
         ]
       },
       "Post": {
         "type": "object",
         "properties": {
           "id": { "type": "integer" },
-          "title": { "type": "string" },
+          "image_path": { "type": "string", "format": "uri-reference" },
           "content": { "type": "string" },
           "author": { "$ref": "#/components/schemas/PublicUser" },
           "categories": {
@@ -73,9 +105,14 @@
         "examples": [
           {
             "id": 42,
-            "title": "My first post",
+            "image_path": "/uploads/images/550e8400-e29b-41d4-a716-446655440001.png",
             "content": "This is the body of the post.",
-            "author": { "id": 1, "username": "john_doe", "created_at": "2024-01-15T10:30:00Z" },
+            "author": {
+              "id": 1,
+              "username": "john_doe",
+              "avatar_path": "/uploads/avatars/550e8400-e29b-41d4-a716-446655440000.png",
+              "created_at": "2024-01-15T10:30:00Z"
+            },
             "categories": [{ "id": 3, "name": "Technology" }],
             "likes": 10,
             "dislikes": 2,
@@ -101,7 +138,12 @@
           {
             "id": 7,
             "post_id": 42,
-            "author": { "id": 1, "username": "john_doe", "created_at": "2024-01-15T10:30:00Z" },
+            "author": {
+              "id": 1,
+              "username": "john_doe",
+            "avatar_path": "/uploads/avatars/550e8400-e29b-41d4-a716-446655440000.png",
+              "created_at": "2024-01-15T10:30:00Z"
+            },
             "content": "Great post!",
             "likes": 3,
             "dislikes": 0,
@@ -116,9 +158,7 @@
           "id": { "type": "integer" },
           "name": { "type": "string" }
         },
-        "examples": [
-          { "id": 3, "name": "Technology" }
-        ]
+        "examples": [{ "id": 3, "name": "Technology" }]
       },
       "ReactionType": {
         "type": "object",
@@ -130,18 +170,14 @@
             "description": "The reaction type. Sending the same reaction again removes it (toggle). Sending the opposite reaction switches it. A resource cannot be liked and disliked simultaneously by the same user."
           }
         },
-        "examples": [
-          { "type": "like" }
-        ]
+        "examples": [{ "type": "like" }]
       },
       "Error": {
         "type": "object",
         "properties": {
           "error": { "type": "string" }
         },
-        "examples": [
-          { "error": "A human-readable error message." }
-        ]
+        "examples": [{ "error": "A human-readable error message." }]
       }
     },
     "responses": {
@@ -152,7 +188,9 @@
             "schema": { "$ref": "#/components/schemas/Error" },
             "examples": {
               "unauthorized": {
-                "value": { "error": "You must be logged in to perform this action." }
+                "value": {
+                  "error": "You must be logged in to perform this action."
+                }
               }
             }
           }
@@ -171,7 +209,9 @@
             "schema": { "$ref": "#/components/schemas/Error" },
             "examples": {
               "forbidden": {
-                "value": { "error": "You are not allowed to modify this resource." }
+                "value": {
+                  "error": "You are not allowed to modify this resource."
+                }
               }
             }
           }
@@ -240,6 +280,37 @@
         }
       }
     },
+    "/categories/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Unique ID of the category.",
+          "schema": { "type": "integer", "examples": [23] }
+        }
+      ],
+      "get": {
+        "tags": ["Categories"],
+        "summary": "Get all posts in a category",
+        "description": "Returns the list of all available posts in the category. Public endpoint, no authentication required.",
+        "responses": {
+          "200": {
+            "description": "A list of categories.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Post" }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      }
+    },
     "/users": {
       "get": {
         "tags": ["Users"],
@@ -261,9 +332,9 @@
         }
       }
     },
-    "/users/signup": {
+    "/auth/signup": {
       "post": {
-        "tags": ["Users"],
+        "tags": ["Auth"],
         "summary": "Register a new user",
         "description": "Creates a new user account. Both the email and username must be unique. Passwords are stored encrypted using bcrypt.",
         "requestBody": {
@@ -283,7 +354,11 @@
                   }
                 },
                 "examples": [
-                  { "email": "john@example.com", "username": "john_doe", "password": "s3cr3tP@ssword" }
+                  {
+                    "email": "john@example.com",
+                    "username": "john_doe",
+                    "password": "s3cr3tP@ssword"
+                  }
                 ]
               }
             }
@@ -315,9 +390,9 @@
         }
       }
     },
-    "/users/login": {
+    "/auth/login": {
       "post": {
-        "tags": ["Users"],
+        "tags": ["Auth"],
         "summary": "Login and establish a session",
         "description": "Authenticates a user with their email and password. On success, a `session_token` cookie containing a UUID is set. Each user may only have one active session at a time; logging in invalidates any previous session for that user.",
         "requestBody": {
@@ -436,7 +511,11 @@
                   "password": { "type": "string", "minLength": 1 }
                 },
                 "examples": [
-                  { "username": "new_username", "email": "new@example.com", "password": "newP@ssword" }
+                  {
+                    "username": "new_username",
+                    "email": "new@example.com",
+                    "password": "newP@ssword"
+                  }
                 ]
               }
             }
@@ -462,20 +541,24 @@
         "description": "Permanently deletes the account of the currently authenticated user along with all their posts, comments, and reactions.",
         "security": [{ "cookieAuth": [] }],
         "responses": {
-          "204": { "description": "User deleted successfully. No content returned." },
+          "204": {
+            "description": "User deleted successfully. No content returned."
+          },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-    "/users/me/logout": {
+    "/auth/logout": {
       "post": {
-        "tags": ["Users"],
+        "tags": ["Auth"],
         "summary": "Logout the current authenticated user",
         "description": "Invalidates the current session. The `session_token` cookie is cleared. The user must log in again to create a new session.",
         "security": [{ "cookieAuth": [] }],
         "responses": {
-          "204": { "description": "Logged out successfully. Session cookie cleared. No content returned." },
+          "204": {
+            "description": "Logged out successfully. Session cookie cleared. No content returned."
+          },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "500": { "$ref": "#/components/responses/InternalServerError" }
         }
@@ -492,7 +575,10 @@
             "description": "A list of posts created by the authenticated user.",
             "content": {
               "application/json": {
-                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } }
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Post" }
+                }
               }
             }
           },
@@ -512,7 +598,10 @@
             "description": "A list of comments created by the authenticated user.",
             "content": {
               "application/json": {
-                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Comment" } }
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Comment" }
+                }
               }
             }
           },
@@ -532,7 +621,10 @@
             "description": "A list of posts liked by the authenticated user.",
             "content": {
               "application/json": {
-                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } }
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Post" }
+                }
               }
             }
           },
@@ -560,7 +652,10 @@
             "description": "A list of posts matching the filter, or all posts if no filter is applied.",
             "content": {
               "application/json": {
-                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } }
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Post" }
+                }
               }
             }
           },
@@ -670,10 +765,18 @@
                 "properties": {
                   "title": { "type": "string", "minLength": 1 },
                   "content": { "type": "string", "minLength": 1 },
-                  "categories": { "type": "array", "minItems": 1, "items": { "type": "integer" } }
+                  "categories": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "type": "integer" }
+                  }
                 },
                 "examples": [
-                  { "title": "Updated title", "content": "Updated content.", "categories": [2] }
+                  {
+                    "title": "Updated title",
+                    "content": "Updated content.",
+                    "categories": [2]
+                  }
                 ]
               }
             }
@@ -701,7 +804,9 @@
         "description": "Permanently deletes a post and all its associated comments and reactions. Only the author of the post can perform this action.",
         "security": [{ "cookieAuth": [] }],
         "responses": {
-          "204": { "description": "Post deleted successfully. No content returned." },
+          "204": {
+            "description": "Post deleted successfully. No content returned."
+          },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": { "$ref": "#/components/responses/Forbidden" },
           "404": { "$ref": "#/components/responses/NotFound" },
@@ -719,10 +824,10 @@
           "schema": { "type": "integer", "examples": [42] }
         }
       ],
-      "post": {
+      "put": {
         "tags": ["Reactions"],
         "summary": "React to a post (like / dislike)",
-        "description": "Adds, toggles, or removes a reaction on a post for the authenticated user. Sending the same reaction type again removes it (toggle). Sending the opposite type switches it. A post cannot be liked and disliked simultaneously by the same user.",
+        "description": "Upserts a reaction (like/dislike) on a post for the authenticated user, maintaining toggling behavior. Sending the same reaction type again removes it (toggle). Sending the opposite type switches it. A post cannot be liked and disliked simultaneously by the same user.",
         "security": [{ "cookieAuth": [] }],
         "requestBody": {
           "required": true,
@@ -742,6 +847,25 @@
             }
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      },
+      "delete": {
+        "tags": ["Reactions"],
+        "summary": "Remove a reaction from a post",
+        "description": "Removes the user's reaction from the post without toggling behavior.",
+        "security": [{ "cookieAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Reaction removed. Returns the updated post with new like/dislike counts.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Post" }
+              }
+            }
+          },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "404": { "$ref": "#/components/responses/NotFound" },
           "500": { "$ref": "#/components/responses/InternalServerError" }
@@ -767,7 +891,10 @@
             "description": "A list of comments on the post.",
             "content": {
               "application/json": {
-                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Comment" } }
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Comment" }
+                }
               }
             }
           },
@@ -790,9 +917,7 @@
                 "properties": {
                   "content": { "type": "string", "minLength": 1 }
                 },
-                "examples": [
-                  { "content": "Great post!" }
-                ]
+                "examples": [{ "content": "Great post!" }]
               }
             }
           }
@@ -825,15 +950,8 @@
         }
       }
     },
-    "/posts/{post_id}/comments/{comment_id}": {
+    "/comments/{comment_id}": {
       "parameters": [
-        {
-          "name": "post_id",
-          "in": "path",
-          "required": true,
-          "description": "Unique ID of the post.",
-          "schema": { "type": "integer", "examples": [42] }
-        },
         {
           "name": "comment_id",
           "in": "path",
@@ -857,9 +975,7 @@
                 "properties": {
                   "content": { "type": "string", "minLength": 1 }
                 },
-                "examples": [
-                  { "content": "Updated comment text." }
-                ]
+                "examples": [{ "content": "Updated comment text." }]
               }
             }
           }
@@ -886,7 +1002,9 @@
         "description": "Permanently deletes a comment and its associated reactions. Only the author of the comment can perform this action.",
         "security": [{ "cookieAuth": [] }],
         "responses": {
-          "204": { "description": "Comment deleted successfully. No content returned." },
+          "204": {
+            "description": "Comment deleted successfully. No content returned."
+          },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": { "$ref": "#/components/responses/Forbidden" },
           "404": { "$ref": "#/components/responses/NotFound" },
@@ -894,15 +1012,8 @@
         }
       }
     },
-    "/posts/{post_id}/comments/{comment_id}/reaction": {
+    "/comments/{comment_id}/reaction": {
       "parameters": [
-        {
-          "name": "post_id",
-          "in": "path",
-          "required": true,
-          "description": "Unique ID of the post.",
-          "schema": { "type": "integer", "examples": [42] }
-        },
         {
           "name": "comment_id",
           "in": "path",
@@ -911,10 +1022,10 @@
           "schema": { "type": "integer", "examples": [7] }
         }
       ],
-      "post": {
+      "put": {
         "tags": ["Reactions"],
         "summary": "React to a comment (like / dislike)",
-        "description": "Adds, toggles, or removes a reaction on a comment for the authenticated user. Sending the same reaction type again removes it (toggle). Sending the opposite type switches it. A comment cannot be liked and disliked simultaneously by the same user.",
+        "description": "Upserts a reaction (like/dislike) on a comment for the authenticated user, maintaining toggling behavior. Sending the same reaction type again removes it (toggle). Sending the opposite type switches it. A comment cannot be liked and disliked simultaneously by the same user.",
         "security": [{ "cookieAuth": [] }],
         "requestBody": {
           "required": true,
@@ -937,6 +1048,55 @@
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "404": { "$ref": "#/components/responses/NotFound" },
           "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      },
+      "delete": {
+        "tags": ["Reactions"],
+        "summary": "Remove a reaction from a comment",
+        "description": "Removes the user's reaction from the comment without toggling behavior.",
+        "security": [{ "cookieAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Reaction removed. Returns the updated comment with new like/dislike counts.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Comment" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      }
+    },
+    "/uploads/{filePath}": {
+      "parameters": [
+        {
+          "name": "filePath",
+          "in": "path",
+          "required": true,
+          "description": "The path to the uploaded image file.",
+          "schema": { "type": "string" }
+        }
+      ],
+      "get": {
+        "tags": ["Uploads"],
+        "summary": "Retrieve an uploaded image",
+        "description": "Returns the requested uploaded image.",
+        "responses": {
+          "200": {
+            "description": "The requested image file.",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
         }
       }
     }
