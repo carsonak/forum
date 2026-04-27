@@ -1,4 +1,4 @@
-package transport
+package dto
 
 import "forum/backend/internal/models"
 
