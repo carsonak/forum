@@ -8,7 +8,7 @@ import (
 
 // GetAllUsers returns all users
 func (db *SQLiteStore) GetAllUsers() ([]models.User, error) {
-	query := `SELECT id, email, username, created_at FROM users ORDER BY created_at DESC`
+	query := `SELECT id, email, username, avatar_path, created_at FROM users ORDER BY created_at DESC`
 
 	rows, err := db.DB.Query(query)
 	if err != nil {
@@ -19,7 +19,7 @@ func (db *SQLiteStore) GetAllUsers() ([]models.User, error) {
 	var users []models.User
 	for rows.Next() {
 		var user models.User
-		err := rows.Scan(&user.ID, &user.Username, &user.CreatedAt)
+		err := rows.Scan(&user.ID, &user.Email, &user.Username, &user.AvatarPath, &user.CreatedAt)
 		if err != nil {
 			return nil, err
 		}
@@ -29,10 +29,10 @@ func (db *SQLiteStore) GetAllUsers() ([]models.User, error) {
 }
 
 // CreateUser inserts a new user
-func (db *SQLiteStore) CreateUser(email, username, passwordHash string) (int64, error) {
-	query := `INSERT INTO users (email, username, password) VALUES (?, ?, ?)`
+func (db *SQLiteStore) CreateUser(email, username, avatarPath, passwordHash string) (int64, error) {
+	query := `INSERT INTO users (email, username, avatar_path, password) VALUES (?, ?, ?, ?)`
 
-	result, err := db.DB.Exec(query, email, username, passwordHash)
+	result, err := db.DB.Exec(query, email, username, avatarPath, passwordHash)
 	if err != nil {
 		return 0, err
 	}
@@ -43,10 +43,10 @@ func (db *SQLiteStore) CreateUser(email, username, passwordHash string) (int64, 
 
 // GetUserByID retrieves a user by ID
 func (db *SQLiteStore) GetUserByID(userID int) (*models.User, error) {
-	query := `SELECT id, email, username, created_at FROM users WHERE id = ?`
+	query := `SELECT id, email, username, avatar_path, created_at FROM users WHERE id = ?`
 
 	var user models.User
-	err := db.DB.QueryRow(query, userID).Scan(&user.ID, &user.Email, &user.Username, &user.CreatedAt)
+	err := db.DB.QueryRow(query, userID).Scan(&user.ID, &user.Email, &user.Username, &user.AvatarPath, &user.CreatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
@@ -58,10 +58,10 @@ func (db *SQLiteStore) GetUserByID(userID int) (*models.User, error) {
 
 // GetUserByEmail retrieves a user by email (for login)
 func (db *SQLiteStore) GetUserByEmail(email string) (*models.User, error) {
-	query := `SELECT id, email, username, password, created_at FROM users WHERE email = ?`
+	query := `SELECT id, email, username, avatar_path, password, created_at FROM users WHERE email = ?`
 
 	var user models.User
-	err := db.DB.QueryRow(query, email).Scan(&user.ID, &user.Email, &user.Username, &user.Password, &user.CreatedAt)
+	err := db.DB.QueryRow(query, email).Scan(&user.ID, &user.Email, &user.Username, &user.AvatarPath, &user.Password, &user.CreatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
@@ -73,10 +73,10 @@ func (db *SQLiteStore) GetUserByEmail(email string) (*models.User, error) {
 
 // GetUserByUsername retrieves a user by username (for registration check)
 func (db *SQLiteStore) GetUserByUsername(username string) (*models.User, error) {
-	query := `SELECT id, email, username, created_at FROM users WHERE username = ?`
+	query := `SELECT id, email, username, avatar_path, created_at FROM users WHERE username = ?`
 
 	var user models.User
-	err := db.DB.QueryRow(query, username).Scan(&user.ID, &user.Email, &user.Username, &user.CreatedAt)
+	err := db.DB.QueryRow(query, username).Scan(&user.ID, &user.Email, &user.Username, &user.AvatarPath, &user.CreatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil

@@ -9,23 +9,26 @@ import (
 )
 
 // CreateSession inserts a new session and returns the UUID
-func (db *SQLiteStore) CreateSession(userID int) (string, error) {
+func (db *SQLiteStore) CreateSession(userID int, duration time.Duration) (*models.Session, error) {
 	// Generate UUID for session ID
 	sessionID, err := utils.GenerateSessionID()
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
-	// Set expiration time (e.g., 24 hours from now)
-	expiresAt := time.Now().Add(24 * time.Hour)
+	expiresAt := time.Now().Add(duration)
 
 	query := `INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)`
 	_, err = db.Exec(query, sessionID, userID, expiresAt)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
-	return sessionID, nil
+	return &models.Session{
+		ID:        sessionID,
+		UserID:    userID,
+		ExpiresAt: expiresAt,
+	}, nil
 }
 
 // GetSessionByID retrieves a session by its ID
