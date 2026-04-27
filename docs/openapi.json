@@ -105,7 +105,7 @@
         "examples": [
           {
             "id": 42,
-            "title": "My first post",
+            "image_path": "/uploads/images/550e8400-e29b-41d4-a716-446655440001.png",
             "content": "This is the body of the post.",
             "author": {
               "id": 1,
