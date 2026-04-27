@@ -3,11 +3,12 @@ package models
 import "time"
 
 type User struct {
-	ID        int       `json:"id"`
-	Email     string    `json:"email"`
-	Username  string    `json:"username"`
-	Password  string    `json:"-"` // Hide password in JSON responses
-	CreatedAt time.Time `json:"created_at"`
+	ID         int       `json:"id"`
+	Email      string    `json:"email"`
+	Username   string    `json:"username"`
+	Password   string    `json:"-"` // Hide password in JSON responses
+	AvatarPath string    `json:"avatar_path"`
+	CreatedAt  time.Time `json:"created_at"`
 }
 
 type Session struct {
@@ -22,6 +23,7 @@ type Post struct {
 	Username     string    `json:"username"` // Joined from users table
 	Title        string    `json:"title"`
 	Content      string    `json:"content"`
+	ImagePath    string    `json:"image_path,omitempty"`
 	CreatedAt    time.Time `json:"created_at"`
 	UpdatedAt    time.Time `json:"updated_at"`
 	Categories   []string  `json:"categories,omitempty"`

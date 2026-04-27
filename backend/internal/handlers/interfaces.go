@@ -4,7 +4,7 @@ import "forum/backend/internal/models"
 
 // UserServicer is the interface that UserHandler and AuthHandler depend on.
 type UserServicer interface {
-	SignUp(email, username, password string) (*models.User, error)
+	SignUp(email, username, password, avatarPath string) (*models.User, error)
 	Login(email, password string) (*models.User, error)
 	GetAllUsers() ([]models.User, error)
 	GetUserByID(userID int) (*models.User, error)
@@ -18,7 +18,7 @@ type UserServicer interface {
 
 // SessionServicer is the interface that AuthHandler depends on.
 type SessionServicer interface {
-	CreateUserSession(userID int) (string, error)
+	CreateUserSession(userID int) (*models.Session, error)
 	ValidateSession(sessionID string) (int, bool)
 	Logout(sessionID string) error
 }

@@ -2,6 +2,7 @@ package services
 
 import (
 	"forum/backend/internal/models"
+	"forum/backend/internal/utils"
 )
 
 type UserStorer interface {
@@ -22,8 +23,57 @@ type UserService struct {
 	Db UserStorer
 }
 
-func (s *UserService) SignUp(email, username, password string) (*models.User, error) {
-	panic("Not Implemented")
+func (s *UserService) SignUp(email, username, password, avatarPath string) (*models.User, error) {
+	// - Validate required fields (email, username, password)
+	if email == "" {
+		return nil, NewValidationError("email cannot be empty")
+	}
+
+	if username == "" {
+		return nil, NewValidationError("username cannot be empty")
+	}
+
+	if password == "" {
+		return nil, NewValidationError("password cannot be empty")
+	}
+
+	// - Check if email/username already exists
+	userInDB, err := s.Db.GetUserByEmail(email)
+	if err != nil {
+		return nil, NewInternalError("error while querying DB", err)
+	}
+
+	if userInDB != nil {
+		return nil, NewConflictError("email already exists")
+	}
+
+	userInDB, err = s.Db.GetUserByUsername(username)
+	if err != nil {
+		return nil, NewInternalError("error while querying DB", err)
+	}
+
+	if userInDB != nil {
+		return nil, NewConflictError("username already exists")
+	}
+
+	// - Hash password
+	password, err = utils.HashPassword(password)
+	if err != nil {
+		return nil, NewInternalError("error while hashing password", err)
+	}
+
+	// - Create user in database
+	userID, err := s.Db.CreateUser(email, username, avatarPath, password)
+	if err != nil {
+		return nil, NewInternalError("error while creating user", err)
+	}
+
+	user, err := s.Db.GetUserByID(int(userID))
+	if err != nil {
+		return nil, NewInternalError("error while querying database", err)
+	}
+
+	return user, nil
 }
 
 func (s *UserService) Login(email, password string) (*models.User, error) {
