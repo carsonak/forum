@@ -121,7 +121,23 @@ func (db *SQLiteStore) GetUserPosts(userID int) ([]models.Post, error) {
 	return posts, nil
 }
 
-// GetUserComments gets all comments by a user
+// DeleteUser removes a user and all their associated data by ID.
+func (db *SQLiteStore) DeleteUser(userID int) error {
+	_, err := db.DB.Exec(`DELETE FROM users WHERE id = ?`, userID)
+	return err
+}
+
+// UpdateUser updates the mutable fields of a user. Only non-nil pointers are applied.
+func (db *SQLiteStore) UpdateUser(userID int, username, email, avatarPath, passwordHash *string) error {
+	query := `UPDATE users SET
+		username    = COALESCE(?, username),
+		email       = COALESCE(?, email),
+		avatar_path = COALESCE(?, avatar_path),
+		password    = COALESCE(?, password)
+	WHERE id = ?`
+	_, err := db.DB.Exec(query, username, email, avatarPath, passwordHash, userID)
+	return err
+}
 func (db *SQLiteStore) GetUserComments(userID int) ([]models.Comment, error) {
 	query := `
         SELECT c.id, c.post_id, c.user_id, u.username, c.content, c.created_at, c.updated_at,

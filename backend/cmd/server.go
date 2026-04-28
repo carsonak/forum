@@ -50,51 +50,51 @@ func NewServer(db *database.SQLiteStore) *Server {
 	mux.Handle("/uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("./uploads"))))
 
 	// Auth
-	mux.HandleFunc("POST /api/auth/signup", authHandler.HandleSignUp)
-	mux.HandleFunc("POST /api/auth/login", authHandler.HandleLogin)
-	mux.HandleFunc("POST /api/auth/logout", auth(authHandler.HandleLogout))
+	mux.HandleFunc("POST /api/auth/signup", handlers.ErrorHandlerAdapter(authHandler.HandleSignUp))
+	mux.HandleFunc("POST /api/auth/login", handlers.ErrorHandlerAdapter(authHandler.HandleLogin))
+	mux.HandleFunc("POST /api/auth/logout", auth(handlers.ErrorHandlerAdapter(authHandler.HandleLogout)))
 
 	// Categories
-	mux.HandleFunc("GET /api/categories", categoryHandler.HandleGetCategories)
-	mux.HandleFunc("GET /api/categories/{id}", categoryHandler.HandleGetCategoryPosts)
+	mux.HandleFunc("GET /api/categories", handlers.ErrorHandlerAdapter(categoryHandler.HandleGetCategories))
+	mux.HandleFunc("GET /api/categories/{id}", handlers.ErrorHandlerAdapter(categoryHandler.HandleGetCategoryPosts))
 
 	// Users – specific paths before wildcard
-	mux.HandleFunc("GET /api/users", userHandler.HandleGetUsers)
-	mux.HandleFunc("GET /api/users/me", auth(userHandler.HandleGetMe))
-	mux.HandleFunc("PATCH /api/users/me", auth(userHandler.HandleUpdateMe))
-	mux.HandleFunc("DELETE /api/users/me", auth(userHandler.HandleDeleteMe))
-	mux.HandleFunc("GET /api/users/me/posts", auth(userHandler.HandleGetMePosts))
-	mux.HandleFunc("GET /api/users/me/comments", auth(userHandler.HandleGetMeComments))
-	mux.HandleFunc("GET /api/users/me/likes", auth(userHandler.HandleGetMeLikes))
-	mux.HandleFunc("GET /api/users/{id}", userHandler.HandleGetUser)
+	mux.HandleFunc("GET /api/users", handlers.ErrorHandlerAdapter(userHandler.HandleGetUsers))
+	mux.HandleFunc("GET /api/users/me", auth(handlers.ErrorHandlerAdapter(userHandler.HandleGetMe)))
+	mux.HandleFunc("PATCH /api/users/me", auth(handlers.ErrorHandlerAdapter(userHandler.HandleUpdateMe)))
+	mux.HandleFunc("DELETE /api/users/me", auth(handlers.ErrorHandlerAdapter(userHandler.HandleDeleteMe)))
+	mux.HandleFunc("GET /api/users/me/posts", auth(handlers.ErrorHandlerAdapter(userHandler.HandleGetMePosts)))
+	mux.HandleFunc("GET /api/users/me/comments", auth(handlers.ErrorHandlerAdapter(userHandler.HandleGetMeComments)))
+	mux.HandleFunc("GET /api/users/me/likes", auth(handlers.ErrorHandlerAdapter(userHandler.HandleGetMeLikes)))
+	mux.HandleFunc("GET /api/users/{id}", handlers.ErrorHandlerAdapter(userHandler.HandleGetUser))
 
 	// Posts
-	mux.HandleFunc("GET /api/posts", contentHandler.HandleGetPosts)
-	mux.HandleFunc("POST /api/posts", auth(contentHandler.HandleCreatePost))
-	mux.HandleFunc("GET /api/posts/{id}", contentHandler.HandleGetPost)
-	mux.HandleFunc("PATCH /api/posts/{id}", auth(contentHandler.HandleUpdatePost))
-	mux.HandleFunc("DELETE /api/posts/{id}", auth(contentHandler.HandleDeletePost))
+	mux.HandleFunc("GET /api/posts", handlers.ErrorHandlerAdapter(contentHandler.HandleGetPosts))
+	mux.HandleFunc("POST /api/posts", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleCreatePost)))
+	mux.HandleFunc("GET /api/posts/{id}", handlers.ErrorHandlerAdapter(contentHandler.HandleGetPost))
+	mux.HandleFunc("PATCH /api/posts/{id}", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleUpdatePost)))
+	mux.HandleFunc("DELETE /api/posts/{id}", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleDeletePost)))
 
 	// Post reactions
-	mux.HandleFunc("PUT /api/posts/{id}/reaction", auth(contentHandler.HandleReactToPost))
-	mux.HandleFunc("DELETE /api/posts/{id}/reaction", auth(contentHandler.HandleRemovePostReaction))
+	mux.HandleFunc("PUT /api/posts/{id}/reaction", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleReactToPost)))
+	mux.HandleFunc("DELETE /api/posts/{id}/reaction", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleRemovePostReaction)))
 
 	// Comments
-	mux.HandleFunc("GET /api/posts/{id}/comments", contentHandler.HandleGetPostComments)
-	mux.HandleFunc("POST /api/posts/{id}/comments", auth(contentHandler.HandleCreateComment))
-	mux.HandleFunc("PATCH /api/comments/{comment_id}", auth(contentHandler.HandleUpdateComment))
-	mux.HandleFunc("DELETE /api/comments/{comment_id}", auth(contentHandler.HandleDeleteComment))
+	mux.HandleFunc("GET /api/posts/{id}/comments", handlers.ErrorHandlerAdapter(contentHandler.HandleGetPostComments))
+	mux.HandleFunc("POST /api/posts/{id}/comments", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleCreateComment)))
+	mux.HandleFunc("PATCH /api/comments/{comment_id}", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleUpdateComment)))
+	mux.HandleFunc("DELETE /api/comments/{comment_id}", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleDeleteComment)))
 
 	// Comment reactions
-	mux.HandleFunc("PUT /api/comments/{comment_id}/reaction", auth(contentHandler.HandleReactToComment))
-	mux.HandleFunc("DELETE /api/comments/{comment_id}/reaction", auth(contentHandler.HandleRemoveCommentReaction))
+	mux.HandleFunc("PUT /api/comments/{comment_id}/reaction", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleReactToComment)))
+	mux.HandleFunc("DELETE /api/comments/{comment_id}/reaction", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleRemoveCommentReaction)))
 
 	return &Server{mux: mux, addr: ":8080"}
 }
 
 func (s *Server) ListenAndServe() error {
 	log.Printf("Server listening on %s", s.addr)
-	return http.ListenAndServe(s.addr, s.mux)
+	return http.ListenAndServe(s.addr, middleware.RequestLoggerMiddleware(s.mux))
 }
 
 func main() {
