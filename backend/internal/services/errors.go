@@ -2,48 +2,40 @@ package services
 
 import "fmt"
 
-type ValidationError struct {
-	Msg string
-}
+type ValidationError struct{ Msg string }
 
-func (e *ValidationError) Error() string {
-	return e.Msg
-}
+type ConflictError struct{ Msg string }
 
-type ConflictError struct {
-	Msg string
-}
-
-func (e *ConflictError) Error() string {
-	return e.Msg
-}
-
-type NotFoundError struct {
-	Msg string
-}
-
-func (e *NotFoundError) Error() string {
-	return e.Msg
-}
+type NotFoundError struct{ Msg string }
 
 type InternalError struct {
 	Err error
 	Msg string
 }
 
+func (e *NotFoundError) Error() string { return e.Msg }
+
+func (e *ConflictError) Error() string { return e.Msg }
+
+func (e *ValidationError) Error() string { return e.Msg }
+
 func (e *InternalError) Error() string {
 	if e == nil {
 		return ""
 	}
+
 	if e.Msg == "" {
 		if e.Err != nil {
 			return e.Err.Error()
 		}
+
 		return "internal error"
 	}
+
 	if e.Err != nil {
 		return fmt.Sprintf("%s: %v", e.Msg, e.Err)
 	}
+
 	return e.Msg
 }
 

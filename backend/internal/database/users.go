@@ -138,6 +138,7 @@ func (db *SQLiteStore) UpdateUser(userID int, username, email, avatarPath, passw
 	_, err := db.DB.Exec(query, username, email, avatarPath, passwordHash, userID)
 	return err
 }
+
 func (db *SQLiteStore) GetUserComments(userID int) ([]models.Comment, error) {
 	query := `
         SELECT c.id, c.post_id, c.user_id, u.username, c.content, c.created_at, c.updated_at,
