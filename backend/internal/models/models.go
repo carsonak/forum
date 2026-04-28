@@ -18,30 +18,23 @@ type Session struct {
 }
 
 type Post struct {
-	ID           int       `json:"id"`
-	UserID       int       `json:"user_id"`
-	Username     string    `json:"username"` // Joined from users table
-	Title        string    `json:"title"`
-	Content      string    `json:"content"`
-	ImagePath    string    `json:"image_path,omitempty"`
-	CreatedAt    time.Time `json:"created_at"`
-	UpdatedAt    time.Time `json:"updated_at"`
-	Categories   []string  `json:"categories,omitempty"`
-	LikeCount    int       `json:"like_count"`
-	DislikeCount int       `json:"dislike_count"`
-	CommentCount int       `json:"comment_count"`
+	ID         int       `json:"id"`
+	UserID     int       `json:"user_id"`
+	Title      string    `json:"title"`
+	Content    string    `json:"content"`
+	ImagePath  string    `json:"image_path,omitempty"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	Categories []string  `json:"categories,omitempty"`
 }
 
 type Comment struct {
-	ID           int       `json:"id"`
-	PostID       int       `json:"post_id"`
-	UserID       int       `json:"user_id"`
-	Username     string    `json:"username"`
-	Content      string    `json:"content"`
-	CreatedAt    time.Time `json:"created_at"`
-	UpdatedAt    time.Time `json:"updated_at"`
-	LikeCount    int       `json:"like_count"`
-	DislikeCount int       `json:"dislike_count"`
+	ID        int       `json:"id"`
+	PostID    int       `json:"post_id"`
+	UserID    int       `json:"user_id"`
+	Content   string    `json:"content"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 type Category struct {

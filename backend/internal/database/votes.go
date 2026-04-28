@@ -54,19 +54,6 @@ func (db *SQLiteStore) GetPostVoteCount(postID int) (likes, dislikes int, err er
 	return
 }
 
-// GetCommentVoteCount returns like and dislike counts for a comment
-func (db *SQLiteStore) GetCommentVoteCount(commentID int) (likes, dislikes int, err error) {
-	query := `
-        SELECT
-            COALESCE(SUM(CASE WHEN vote_type = 1 THEN 1 ELSE 0 END), 0) as likes,
-            COALESCE(SUM(CASE WHEN vote_type = -1 THEN 1 ELSE 0 END), 0) as dislikes
-        FROM comment_votes
-        WHERE comment_id = ?
-    `
-	err = db.DB.QueryRow(query, commentID).Scan(&likes, &dislikes)
-	return
-}
-
 // GetUserPostVote returns the vote type for a user on a post
 func (db *SQLiteStore) GetUserPostVote(userID, postID int) (voteType int, err error) {
 	query := `SELECT vote_type FROM post_votes WHERE user_id = ? AND post_id = ?`

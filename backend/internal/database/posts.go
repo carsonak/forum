@@ -10,9 +10,8 @@ import (
 // GetAllPostsOrdered returns all posts ordered by creation date (newest first)
 func (db *SQLiteStore) GetAllPostsOrdered() ([]models.Post, error) {
 	query := `
-        SELECT p.id, p.user_id, u.username, p.title, p.content, p.created_at, p.updated_at
+        SELECT p.id, p.user_id, p.title, p.content, p.created_at, p.updated_at
         FROM posts p
-        JOIN users u ON p.user_id = u.id
         ORDER BY p.created_at DESC
     `
 
@@ -25,23 +24,16 @@ func (db *SQLiteStore) GetAllPostsOrdered() ([]models.Post, error) {
 	var posts []models.Post
 	for rows.Next() {
 		var post models.Post
-		err := rows.Scan(&post.ID, &post.UserID, &post.Username, &post.Title, &post.Content,
+		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content,
 			&post.CreatedAt, &post.UpdatedAt)
 		if err != nil {
 			return nil, err
 		}
 
-		// Use helper function to get categories
 		categories, err := db.GetPostCategories(post.ID)
 		if err == nil {
 			post.Categories = categories
 		}
-
-		// Use helper function for stats
-		likes, dislikes, comments, _ := db.GetPostStats(post.ID)
-		post.LikeCount = likes
-		post.DislikeCount = dislikes
-		post.CommentCount = comments
 
 		posts = append(posts, post)
 	}
@@ -103,13 +95,6 @@ func (db *SQLiteStore) CreatePost(userID int, title, content string, categoryIDs
 		}
 	}
 
-	// Fetch username
-	var username string
-	err = tx.QueryRow(`SELECT username FROM users WHERE id = ?`, userID).Scan(&username)
-	if err != nil {
-		return nil, err
-	}
-
 	// Fetch category names
 	var categoryNames []string
 	if len(categoryIDs) > 0 {
@@ -132,31 +117,26 @@ func (db *SQLiteStore) CreatePost(userID int, title, content string, categoryIDs
 
 	now := time.Now()
 	return &models.Post{
-		ID:           int(postID),
-		UserID:       userID,
-		Username:     username,
-		Title:        title,
-		Content:      content,
-		CreatedAt:    now,
-		UpdatedAt:    now,
-		Categories:   categoryNames,
-		LikeCount:    0,
-		DislikeCount: 0,
-		CommentCount: 0,
+		ID:         int(postID),
+		UserID:     userID,
+		Title:      title,
+		Content:    content,
+		CreatedAt:  now,
+		UpdatedAt:  now,
+		Categories: categoryNames,
 	}, nil
 }
 
 // GetPostByID retrieves a specific post by ID
 func (db *SQLiteStore) GetPostByID(postID int) (*models.Post, error) {
 	query := `
-        SELECT p.id, p.user_id, u.username, p.title, p.content, p.created_at, p.updated_at
+        SELECT p.id, p.user_id, p.title, p.content, p.created_at, p.updated_at
         FROM posts p
-        JOIN users u ON p.user_id = u.id
         WHERE p.id = ?
     `
 
 	var post models.Post
-	err := db.QueryRow(query, postID).Scan(&post.ID, &post.UserID, &post.Username, &post.Title,
+	err := db.QueryRow(query, postID).Scan(&post.ID, &post.UserID, &post.Title,
 		&post.Content, &post.CreatedAt, &post.UpdatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -165,14 +145,8 @@ func (db *SQLiteStore) GetPostByID(postID int) (*models.Post, error) {
 		return nil, err
 	}
 
-	// Use helper functions
 	categories, _ := db.GetPostCategories(postID)
 	post.Categories = categories
-
-	likes, dislikes, comments, _ := db.GetPostStats(postID)
-	post.LikeCount = likes
-	post.DislikeCount = dislikes
-	post.CommentCount = comments
 
 	return &post, nil
 }
@@ -191,14 +165,17 @@ func (db *SQLiteStore) DeletePost(postID int) error {
 	return err
 }
 
-// GetPostStats returns counts for a post
+// GetPostStats returns like, dislike, and comment counts for a post.
+// post_votes is scanned once using conditional aggregation.
 func (db *SQLiteStore) GetPostStats(postID int) (likes, dislikes, comments int, err error) {
 	query := `
         SELECT
-            (SELECT COUNT(*) FROM post_votes WHERE post_id = ? AND vote_type = 1) as likes,
-            (SELECT COUNT(*) FROM post_votes WHERE post_id = ? AND vote_type = -1) as dislikes,
+            COALESCE(SUM(CASE WHEN vote_type = 1 THEN 1 ELSE 0 END), 0) as likes,
+            COALESCE(SUM(CASE WHEN vote_type = -1 THEN 1 ELSE 0 END), 0) as dislikes,
             (SELECT COUNT(*) FROM comments WHERE post_id = ?) as comments
+        FROM post_votes
+        WHERE post_id = ?
     `
-	err = db.QueryRow(query, postID, postID, postID).Scan(&likes, &dislikes, &comments)
+	err = db.QueryRow(query, postID, postID).Scan(&likes, &dislikes, &comments)
 	return
 }

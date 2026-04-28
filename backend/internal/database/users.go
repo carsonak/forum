@@ -100,16 +100,9 @@ func (db *SQLiteStore) GetUserByUsername(username string) (*models.User, error) 
 // GetUserPosts gets all posts by a user
 func (db *SQLiteStore) GetUserPosts(userID int) ([]models.Post, error) {
 	query := `
-        SELECT p.id, p.user_id, u.username, p.title, p.content, p.created_at, p.updated_at,
-               COUNT(DISTINCT c.id) as comment_count,
-               COALESCE(SUM(CASE WHEN pv.vote_type = 1 THEN 1 ELSE 0 END), 0) as like_count,
-               COALESCE(SUM(CASE WHEN pv.vote_type = -1 THEN 1 ELSE 0 END), 0) as dislike_count
+        SELECT p.id, p.user_id, p.title, p.content, p.created_at, p.updated_at
         FROM posts p
-        JOIN users u ON p.user_id = u.id
-        LEFT JOIN comments c ON p.id = c.post_id
-        LEFT JOIN post_votes pv ON p.id = pv.post_id
         WHERE p.user_id = ?
-        GROUP BY p.id
         ORDER BY p.created_at DESC
     `
 
@@ -122,8 +115,8 @@ func (db *SQLiteStore) GetUserPosts(userID int) ([]models.Post, error) {
 	var posts []models.Post
 	for rows.Next() {
 		var post models.Post
-		err := rows.Scan(&post.ID, &post.UserID, &post.Username, &post.Title, &post.Content,
-			&post.CreatedAt, &post.UpdatedAt, &post.CommentCount, &post.LikeCount, &post.DislikeCount)
+		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content,
+			&post.CreatedAt, &post.UpdatedAt)
 		if err != nil {
 			return nil, err
 		}
@@ -152,14 +145,9 @@ func (db *SQLiteStore) UpdateUser(userID int, username, email, avatarPath, passw
 
 func (db *SQLiteStore) GetUserComments(userID int) ([]models.Comment, error) {
 	query := `
-        SELECT c.id, c.post_id, c.user_id, u.username, c.content, c.created_at, c.updated_at,
-               COALESCE(SUM(CASE WHEN cv.vote_type = 1 THEN 1 ELSE 0 END), 0) as like_count,
-               COALESCE(SUM(CASE WHEN cv.vote_type = -1 THEN 1 ELSE 0 END), 0) as dislike_count
+        SELECT c.id, c.post_id, c.user_id, c.content, c.created_at, c.updated_at
         FROM comments c
-        JOIN users u ON c.user_id = u.id
-        LEFT JOIN comment_votes cv ON c.id = cv.comment_id
         WHERE c.user_id = ?
-        GROUP BY c.id
         ORDER BY c.created_at DESC
     `
 
@@ -172,8 +160,8 @@ func (db *SQLiteStore) GetUserComments(userID int) ([]models.Comment, error) {
 	var comments []models.Comment
 	for rows.Next() {
 		var comment models.Comment
-		err := rows.Scan(&comment.ID, &comment.PostID, &comment.UserID, &comment.Username,
-			&comment.Content, &comment.CreatedAt, &comment.UpdatedAt, &comment.LikeCount, &comment.DislikeCount)
+		err := rows.Scan(&comment.ID, &comment.PostID, &comment.UserID,
+			&comment.Content, &comment.CreatedAt, &comment.UpdatedAt)
 		if err != nil {
 			return nil, err
 		}
@@ -185,17 +173,10 @@ func (db *SQLiteStore) GetUserComments(userID int) ([]models.Comment, error) {
 // GetUserLikes gets all posts liked by a user
 func (db *SQLiteStore) GetUserLikes(userID int) ([]models.Post, error) {
 	query := `
-        SELECT p.id, p.user_id, u.username, p.title, p.content, p.created_at, p.updated_at,
-               COUNT(DISTINCT c.id) as comment_count,
-               COALESCE(SUM(CASE WHEN pv2.vote_type = 1 THEN 1 ELSE 0 END), 0) as like_count,
-               COALESCE(SUM(CASE WHEN pv2.vote_type = -1 THEN 1 ELSE 0 END), 0) as dislike_count
+        SELECT p.id, p.user_id, p.title, p.content, p.created_at, p.updated_at
         FROM post_votes pv
         JOIN posts p ON pv.post_id = p.id
-        JOIN users u ON p.user_id = u.id
-        LEFT JOIN comments c ON p.id = c.post_id
-        LEFT JOIN post_votes pv2 ON p.id = pv2.post_id
         WHERE pv.user_id = ? AND pv.vote_type = 1
-        GROUP BY p.id
         ORDER BY pv.created_at DESC
     `
 
@@ -208,8 +189,8 @@ func (db *SQLiteStore) GetUserLikes(userID int) ([]models.Post, error) {
 	var posts []models.Post
 	for rows.Next() {
 		var post models.Post
-		err := rows.Scan(&post.ID, &post.UserID, &post.Username, &post.Title, &post.Content,
-			&post.CreatedAt, &post.UpdatedAt, &post.CommentCount, &post.LikeCount, &post.DislikeCount)
+		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content,
+			&post.CreatedAt, &post.UpdatedAt)
 		if err != nil {
 			return nil, err
 		}

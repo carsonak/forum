@@ -45,16 +45,13 @@ func ToPost(p *models.Post) Post {
 		cats[i] = Category{Name: name}
 	}
 	return Post{
-		ID:           p.ID,
-		ImagePath:    p.ImagePath,
-		Content:      p.Content,
-		Author:       PublicUser{ID: p.UserID, Username: p.Username},
-		Categories:   cats,
-		Likes:        p.LikeCount,
-		Dislikes:     p.DislikeCount,
-		CommentCount: p.CommentCount,
-		CreatedAt:    p.CreatedAt,
-		UpdatedAt:    p.UpdatedAt,
+		ID:         p.ID,
+		ImagePath:  p.ImagePath,
+		Content:    p.Content,
+		Author:     PublicUser{ID: p.UserID},
+		Categories: cats,
+		CreatedAt:  p.CreatedAt,
+		UpdatedAt:  p.UpdatedAt,
 	}
 }
 
@@ -72,10 +69,8 @@ func ToComment(c *models.Comment) Comment {
 	return Comment{
 		ID:        c.ID,
 		PostID:    c.PostID,
-		Author:    PublicUser{ID: c.UserID, Username: c.Username},
+		Author:    PublicUser{ID: c.UserID},
 		Content:   c.Content,
-		Likes:     c.LikeCount,
-		Dislikes:  c.DislikeCount,
 		CreatedAt: c.CreatedAt,
 		UpdatedAt: c.UpdatedAt,
 	}
@@ -87,5 +82,6 @@ func ToComments(comments []models.Comment) []Comment {
 	for i := range comments {
 		result[i] = ToComment(&comments[i])
 	}
+
 	return result
 }

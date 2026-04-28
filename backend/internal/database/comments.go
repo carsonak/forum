@@ -10,9 +10,8 @@ import (
 // GetCommentsByPostID returns all comments on a specific post
 func (db *SQLiteStore) GetCommentsByPostID(postID int) ([]models.Comment, error) {
 	query := `
-        SELECT c.id, c.post_id, c.user_id, u.username, c.content, c.created_at, c.updated_at
+        SELECT c.id, c.post_id, c.user_id, c.content, c.created_at, c.updated_at
         FROM comments c
-        JOIN users u ON c.user_id = u.id
         WHERE c.post_id = ?
         ORDER BY c.created_at ASC
     `
@@ -26,17 +25,11 @@ func (db *SQLiteStore) GetCommentsByPostID(postID int) ([]models.Comment, error)
 	var comments []models.Comment
 	for rows.Next() {
 		var comment models.Comment
-		err := rows.Scan(&comment.ID, &comment.PostID, &comment.UserID, &comment.Username,
+		err := rows.Scan(&comment.ID, &comment.PostID, &comment.UserID,
 			&comment.Content, &comment.CreatedAt, &comment.UpdatedAt)
 		if err != nil {
 			return nil, err
 		}
-
-		// Use helper function to get reaction counts
-		likes, dislikes, _ := db.GetCommentVoteCount(comment.ID)
-		comment.LikeCount = likes
-		comment.DislikeCount = dislikes
-
 		comments = append(comments, comment)
 	}
 	return comments, nil
@@ -54,24 +47,14 @@ func (db *SQLiteStore) CreateComment(postID, userID int, content string) (*model
 		return nil, err
 	}
 
-	// Fetch only the username
-	var username string
-	err = db.QueryRow(`SELECT username FROM users WHERE id = ?`, userID).Scan(&username)
-	if err != nil {
-		return nil, err
-	}
-
 	now := time.Now()
 	return &models.Comment{
-		ID:           int(commentID),
-		PostID:       postID,
-		UserID:       userID,
-		Username:     username,
-		Content:      content,
-		CreatedAt:    now,
-		UpdatedAt:    now,
-		LikeCount:    0,
-		DislikeCount: 0,
+		ID:        int(commentID),
+		PostID:    postID,
+		UserID:    userID,
+		Content:   content,
+		CreatedAt: now,
+		UpdatedAt: now,
 	}, nil
 }
 
@@ -92,14 +75,13 @@ func (db *SQLiteStore) DeleteComment(commentID int) error {
 // GetCommentByID retrieves a specific comment with full details
 func (db *SQLiteStore) GetCommentByID(commentID int) (*models.Comment, error) {
 	query := `
-        SELECT c.id, c.post_id, c.user_id, u.username, c.content, c.created_at, c.updated_at
+        SELECT c.id, c.post_id, c.user_id, c.content, c.created_at, c.updated_at
         FROM comments c
-        JOIN users u ON c.user_id = u.id
         WHERE c.id = ?
     `
 
 	var comment models.Comment
-	err := db.QueryRow(query, commentID).Scan(&comment.ID, &comment.PostID, &comment.UserID, &comment.Username,
+	err := db.QueryRow(query, commentID).Scan(&comment.ID, &comment.PostID, &comment.UserID,
 		&comment.Content, &comment.CreatedAt, &comment.UpdatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -108,10 +90,18 @@ func (db *SQLiteStore) GetCommentByID(commentID int) (*models.Comment, error) {
 		return nil, err
 	}
 
-	// Use helper function to get reaction counts
-	likes, dislikes, _ := db.GetCommentVoteCount(comment.ID)
-	comment.LikeCount = likes
-	comment.DislikeCount = dislikes
-
 	return &comment, nil
+}
+
+// GetCommentStats returns like and dislike counts for a comment
+func (db *SQLiteStore) GetCommentStats(commentID int) (likes, dislikes int, err error) {
+	query := `
+        SELECT
+            COALESCE(SUM(CASE WHEN vote_type = 1 THEN 1 ELSE 0 END), 0) as likes,
+            COALESCE(SUM(CASE WHEN vote_type = -1 THEN 1 ELSE 0 END), 0) as dislikes
+        FROM comment_votes
+        WHERE comment_id = ?
+    `
+	err = db.DB.QueryRow(query, commentID).Scan(&likes, &dislikes)
+	return
 }
