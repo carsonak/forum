@@ -45,7 +45,39 @@ func (h *AuthHandler) HandleSignUp(w http.ResponseWriter, r *http.Request) error
 }
 
 func (h *AuthHandler) HandleLogin(w http.ResponseWriter, r *http.Request) error {
-	panic("Not Implemented")
+	//Define struct for login credentials
+	var credentials struct {
+		Email string `json:"email"`
+		Password string `json:"password"`
+	}
+	//Parse JSON request body
+	if err := json.NewDecoder(r.Body).Decode(&credentials); err != nil {
+		return services.NewValidationError("Invalid JSON")
+	}
+	//Call Userservice.Login
+	user, err := h.UserService.Login(credentials.Email, credentials.Password)
+	if err != nil {
+		return err
+	}
+	//Create session
+	session, err := h.SessionService.CreateUserSession(user.ID)
+	if err != nil {
+		return err
+	}
+	//Set session cookie (same as signup)
+	http.SetCookie(w, &http.Cookie{
+		Name: 		"session_id",
+		Value: 		session.ID,
+		Path: 		"/",
+		HttpOnly: 	true,
+		Secure: 	true,
+		SameSite: 	http.SameSiteLaxMode,
+		Expires: 	session.ExpiresAt,
+
+	})
+	//Return success responce
+	writeSuccess(w,http.StatusOK, "login succesful", dto.ToPrivateUser(user))
+	return nil
 }
 
 func (h *AuthHandler) HandleLogout(w http.ResponseWriter, r *http.Request) error {

@@ -77,7 +77,29 @@ func (s *UserService) SignUp(email, username, password, avatarPath string) (*mod
 }
 
 func (s *UserService) Login(email, password string) (*models.User, error) {
-	panic("Not Implemented")
+	// Validate required fields
+	if email == "" {
+		return nil, NewValidationError("email cannot be empty")
+	}
+	if password == "" {
+		return nil, NewNotFoundError("password cannot be empty")
+	}
+
+	// Get user form database by email
+	user, err := s.Db.GetUserByEmail(email)
+	if err != nil {
+		return nil, NewInternalError("error while querrying DB", err)
+	}
+
+	// Check if user exists
+	if user == nil {
+		return nil, NewValidationError("user not found")
+	}
+	// Compare password with hash using the checkpasswordHash function from utils
+	if !utils.CheckPasswordHash(password, user.Password) {
+		return nil, NewValidationError("Invalid password")
+	}
+	return user, nil
 }
 
 func (s *UserService) GetAllUsers() ([]models.User, error) {
