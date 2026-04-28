@@ -42,6 +42,17 @@ type Category struct {
 	Name string `json:"name"`
 }
 
+type PostStats struct {
+	Likes        int
+	Dislikes     int
+	CommentCount int
+}
+
+type CommentStats struct {
+	Likes    int
+	Dislikes int
+}
+
 type PostReaction struct {
 	UserID    int       `json:"user_id"`
 	PostID    int       `json:"post_id,omitempty"`

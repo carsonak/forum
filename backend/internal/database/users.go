@@ -2,6 +2,8 @@ package database
 
 import (
 	"database/sql"
+	"fmt"
+	"strings"
 	"time"
 
 	"forum/backend/internal/models"
@@ -168,6 +170,51 @@ func (db *SQLiteStore) GetUserComments(userID int) ([]models.Comment, error) {
 		comments = append(comments, comment)
 	}
 	return comments, nil
+}
+
+// GetUsersByIDs returns a map of userID -> User for the given IDs in a single query.
+// Duplicate IDs are deduplicated before querying.
+func (db *SQLiteStore) GetUsersByIDs(userIDs []int) (map[int]models.User, error) {
+	if len(userIDs) == 0 {
+		return map[int]models.User{}, nil
+	}
+
+	seen := make(map[int]struct{}, len(userIDs))
+	unique := make([]int, 0, len(userIDs))
+	for _, id := range userIDs {
+		if _, ok := seen[id]; !ok {
+			seen[id] = struct{}{}
+			unique = append(unique, id)
+		}
+	}
+
+	placeholders := make([]string, len(unique))
+	args := make([]any, len(unique))
+	for i, id := range unique {
+		placeholders[i] = "?"
+		args[i] = id
+	}
+
+	query := fmt.Sprintf(
+		`SELECT id, email, username, avatar_path, created_at FROM users WHERE id IN (%s)`,
+		strings.Join(placeholders, ", "),
+	)
+
+	rows, err := db.DB.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	result := make(map[int]models.User, len(unique))
+	for rows.Next() {
+		var u models.User
+		if err := rows.Scan(&u.ID, &u.Email, &u.Username, &u.AvatarPath, &u.CreatedAt); err != nil {
+			return nil, err
+		}
+		result[u.ID] = u
+	}
+	return result, nil
 }
 
 // GetUserLikes gets all posts liked by a user

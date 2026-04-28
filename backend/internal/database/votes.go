@@ -2,6 +2,10 @@ package database
 
 import (
 	"database/sql"
+	"fmt"
+	"strings"
+
+	"forum/backend/internal/models"
 )
 
 // VoteOnPost adds, updates, or removes a vote on a post
@@ -72,4 +76,87 @@ func (db *SQLiteStore) GetUserCommentVote(userID, commentID int) (voteType int, 
 		return 0, nil
 	}
 	return
+}
+
+// GetPostsStats returns likes, dislikes, and comment counts for multiple posts in one query.
+func (db *SQLiteStore) GetPostsStats(postIDs []int) (map[int]models.PostStats, error) {
+	if len(postIDs) == 0 {
+		return map[int]models.PostStats{}, nil
+	}
+
+	placeholders := make([]string, len(postIDs))
+	args := make([]any, len(postIDs))
+	for i, id := range postIDs {
+		placeholders[i] = "?"
+		args[i] = id
+	}
+
+	query := fmt.Sprintf(`
+        SELECT p.id,
+            COALESCE(SUM(CASE WHEN pv.vote_type = 1 THEN 1 ELSE 0 END), 0) as likes,
+            COALESCE(SUM(CASE WHEN pv.vote_type = -1 THEN 1 ELSE 0 END), 0) as dislikes,
+            COUNT(DISTINCT c.id) as comment_count
+        FROM posts p
+        LEFT JOIN post_votes pv ON p.id = pv.post_id
+        LEFT JOIN comments c ON p.id = c.post_id
+        WHERE p.id IN (%s)
+        GROUP BY p.id
+    `, strings.Join(placeholders, ", "))
+
+	rows, err := db.DB.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	result := make(map[int]models.PostStats, len(postIDs))
+	for rows.Next() {
+		var postID int
+		var stats models.PostStats
+		if err := rows.Scan(&postID, &stats.Likes, &stats.Dislikes, &stats.CommentCount); err != nil {
+			return nil, err
+		}
+		result[postID] = stats
+	}
+	return result, nil
+}
+
+// GetCommentsStats returns likes and dislikes for multiple comments in one query.
+func (db *SQLiteStore) GetCommentsStats(commentIDs []int) (map[int]models.CommentStats, error) {
+	if len(commentIDs) == 0 {
+		return map[int]models.CommentStats{}, nil
+	}
+
+	placeholders := make([]string, len(commentIDs))
+	args := make([]any, len(commentIDs))
+	for i, id := range commentIDs {
+		placeholders[i] = "?"
+		args[i] = id
+	}
+
+	query := fmt.Sprintf(`
+        SELECT comment_id,
+            COALESCE(SUM(CASE WHEN vote_type = 1 THEN 1 ELSE 0 END), 0) as likes,
+            COALESCE(SUM(CASE WHEN vote_type = -1 THEN 1 ELSE 0 END), 0) as dislikes
+        FROM comment_votes
+        WHERE comment_id IN (%s)
+        GROUP BY comment_id
+    `, strings.Join(placeholders, ", "))
+
+	rows, err := db.DB.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	result := make(map[int]models.CommentStats, len(commentIDs))
+	for rows.Next() {
+		var commentID int
+		var stats models.CommentStats
+		if err := rows.Scan(&commentID, &stats.Likes, &stats.Dislikes); err != nil {
+			return nil, err
+		}
+		result[commentID] = stats
+	}
+	return result, nil
 }
