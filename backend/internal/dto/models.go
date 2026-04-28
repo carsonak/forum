@@ -2,10 +2,19 @@ package dto
 
 import "time"
 
+// DTO is a marker interface that restricts which types may be used as response
+// payloads. Every concrete DTO struct must implement IsDTO to satisfy this
+// interface.
+type DTO interface {
+	IsDTO()
+}
+
 type Category struct {
 	ID   int    `json:"id"`
 	Name string `json:"name"`
 }
+
+func (Category) IsDTO() {}
 
 type Comment struct {
 	ID        int        `json:"id"`
@@ -17,6 +26,8 @@ type Comment struct {
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`
 }
+
+func (Comment) IsDTO() {}
 
 type Post struct {
 	ID           int        `json:"id"`
@@ -31,12 +42,16 @@ type Post struct {
 	UpdatedAt    time.Time  `json:"updated_at"`
 }
 
+func (Post) IsDTO() {}
+
 type PostReaction struct {
 	UserID    int       `json:"user_id"`
 	PostID    int       `json:"post_id"`
 	LikeType  string    `json:"like_type"`
 	CreatedAt time.Time `json:"created_at"`
 }
+
+func (PostReaction) IsDTO() {}
 
 type CommentReaction struct {
 	UserID    int       `json:"user_id"`
@@ -45,11 +60,15 @@ type CommentReaction struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+func (CommentReaction) IsDTO() {}
+
 type Session struct {
 	ID        string    `json:"id"`
 	UserID    int       `json:"user_id"`
 	ExpiresAt time.Time `json:"expires_at"`
 }
+
+func (Session) IsDTO() {}
 
 type PublicUser struct {
 	ID         int       `json:"id"`
@@ -57,6 +76,8 @@ type PublicUser struct {
 	AvatarPath string    `json:"avatar_path"`
 	CreatedAt  time.Time `json:"created_at"`
 }
+
+func (PublicUser) IsDTO() {}
 
 type PrivateUser struct {
 	ID         int       `json:"id"`
@@ -66,3 +87,13 @@ type PrivateUser struct {
 	AvatarPath string    `json:"avatar_path"`
 	CreatedAt  time.Time `json:"created_at"`
 }
+
+func (PrivateUser) IsDTO() {}
+
+type Response struct {
+	Status  string `json:"status"`
+	Message string `json:"message"`
+	Data    DTO    `json:"data,omitempty"`
+}
+
+func (Response) IsDTO() {}

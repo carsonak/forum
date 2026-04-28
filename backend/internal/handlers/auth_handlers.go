@@ -46,9 +46,7 @@ func (h *AuthHandler) HandleSignUp(w http.ResponseWriter, r *http.Request) {
 	})
 
 	// - Return success response
-	writeSuccess(w, http.StatusCreated, "signup successful", map[string]any{
-		"user": dto.ToPrivateUser(user),
-	})
+	writeSuccess(w, http.StatusCreated, "signup successful", dto.ToPrivateUser(user))
 }
 
 func (h *AuthHandler) HandleLogin(w http.ResponseWriter, r *http.Request) {
