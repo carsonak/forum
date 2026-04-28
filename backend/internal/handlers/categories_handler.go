@@ -7,10 +7,10 @@ type CategoryHandler struct {
 	PostService PostServicer
 }
 
-func (h *CategoryHandler) HandleGetCategories(w http.ResponseWriter, r *http.Request) {
+func (h *CategoryHandler) HandleGetCategories(w http.ResponseWriter, r *http.Request) error {
 	panic("Not Implemented")
 }
 
-func (h *CategoryHandler) HandleGetCategoryPosts(w http.ResponseWriter, r *http.Request) {
+func (h *CategoryHandler) HandleGetCategoryPosts(w http.ResponseWriter, r *http.Request) error {
 	panic("Not Implemented")
 }
