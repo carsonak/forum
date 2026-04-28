@@ -40,21 +40,50 @@ func (s *SessionService) CreateUserSession(userID int) (*models.Session, error) 
 }
 
 func (s *SessionService) GetSessionByID(sessionID string) (*models.Session, error) {
-	panic("Not Implemented")
+	if sessionID == "" {
+		return nil, NewValidationError("invalid session id")
+	}
+
+	session, err := s.Db.GetSessionByID(sessionID)
+	if err != nil {
+		return nil, NewInternalError("failed to retrieve session", err)
+	}
+	return session, nil
 }
 
 func (s *SessionService) GetUserSessions(userID int) ([]models.Session, error) {
-	panic("Not Implemented")
+	if userID <= 0 {
+		return nil, NewValidationError("invalid user id")
+	}
+
+	sessions, err := s.Db.GetUserSessions(userID)
+	if err != nil {
+		return nil, NewInternalError("failed to retrieve user sessions", err)
+	}
+	return sessions, nil
 }
 
 func (s *SessionService) ValidateSession(sessionID string) (int, bool) {
-	panic("Not Implemented")
+	if sessionID == "" {
+		return 0, false
+	}
+	return s.Db.ValidateSession(sessionID)
 }
 
 func (s *SessionService) Logout(sessionID string) error {
-	panic("Not Implemented")
+	if sessionID == "" {
+		return NewValidationError("invalid session token")
+	}
+
+	if err := s.Db.DeleteSession(sessionID); err != nil {
+		return NewInternalError("failed to delete session", err)
+	}
+	return nil
 }
 
 func (s *SessionService) CleanupExpiredSessions() error {
-	panic("Not Implemented")
+	if err := s.Db.DeleteExpiredSessions(); err != nil {
+		return NewInternalError("failed to cleanup expired sessions", err)
+	}
+	return nil
 }

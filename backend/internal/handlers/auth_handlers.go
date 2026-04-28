@@ -31,7 +31,7 @@ func (h *AuthHandler) HandleSignUp(w http.ResponseWriter, r *http.Request) error
 	}
 
 	http.SetCookie(w, &http.Cookie{
-		Name:     "session_id",
+		Name:     "session_token",
 		Value:    session.ID,
 		Path:     "/",
 		HttpOnly: true,
@@ -45,41 +45,60 @@ func (h *AuthHandler) HandleSignUp(w http.ResponseWriter, r *http.Request) error
 }
 
 func (h *AuthHandler) HandleLogin(w http.ResponseWriter, r *http.Request) error {
-	//Define struct for login credentials
+	// Define struct for login credentials
 	var credentials struct {
-		Email string `json:"email"`
+		Email    string `json:"email"`
 		Password string `json:"password"`
 	}
-	//Parse JSON request body
+	// Parse JSON request body
 	if err := json.NewDecoder(r.Body).Decode(&credentials); err != nil {
 		return services.NewValidationError("Invalid JSON")
 	}
-	//Call Userservice.Login
+	// Call Userservice.Login
 	user, err := h.UserService.Login(credentials.Email, credentials.Password)
 	if err != nil {
 		return err
 	}
-	//Create session
+	// Create session
 	session, err := h.SessionService.CreateUserSession(user.ID)
 	if err != nil {
 		return err
 	}
-	//Set session cookie (same as signup)
+	// Set session cookie (same as signup)
 	http.SetCookie(w, &http.Cookie{
-		Name: 		"session_id",
-		Value: 		session.ID,
-		Path: 		"/",
-		HttpOnly: 	true,
-		Secure: 	true,
-		SameSite: 	http.SameSiteLaxMode,
-		Expires: 	session.ExpiresAt,
-
+		Name:     "session_token",
+		Value:    session.ID,
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
+		Expires:  session.ExpiresAt,
 	})
-	//Return success responce
-	writeSuccess(w,http.StatusOK, "login succesful", dto.ToPrivateUser(user))
+
+	writeSuccess(w, http.StatusOK, "login successful", dto.ToPrivateUser(user))
 	return nil
 }
 
 func (h *AuthHandler) HandleLogout(w http.ResponseWriter, r *http.Request) error {
-	panic("Not Implemented")
+	cookie, err := r.Cookie("session_token")
+	if err != nil {
+		return services.NewValidationError("missing session token")
+	}
+
+	if err := h.SessionService.Logout(cookie.Value); err != nil {
+		return err
+	}
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session_token",
+		Value:    "",
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   -1,
+	})
+
+	writeSuccess(w, http.StatusOK, "logout successful", nil)
+	return nil
 }
