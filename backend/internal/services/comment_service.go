@@ -3,7 +3,7 @@ package services
 import "forum/backend/internal/models"
 
 type CommentStorer interface {
-	CreateComment(postID, userID int, content string) (int64, error)
+	CreateComment(postID, userID int, content string) (*models.Comment, error)
 	UpdateComment(commentID int, content string) error
 	DeleteComment(commentID int) error
 

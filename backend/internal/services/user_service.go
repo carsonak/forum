@@ -6,7 +6,7 @@ import (
 )
 
 type UserStorer interface {
-	CreateUser(email, username, avatarPath, passwordHash string) (int64, error)
+	CreateUser(email, username, avatarPath, passwordHash string) (*models.User, error)
 	UpdateUser(userID int, username, email, avatarPath, passwordHash *string) error
 	DeleteUser(userID int) error
 
@@ -63,14 +63,9 @@ func (s *UserService) SignUp(email, username, password, avatarPath string) (*mod
 	}
 
 	// - Create user in database
-	userID, err := s.Db.CreateUser(email, username, avatarPath, password)
+	user, err := s.Db.CreateUser(email, username, avatarPath, password)
 	if err != nil {
 		return nil, NewInternalError("error while creating user", err)
-	}
-
-	user, err := s.Db.GetUserByID(int(userID))
-	if err != nil {
-		return nil, NewInternalError("error while querying database", err)
 	}
 
 	return user, nil

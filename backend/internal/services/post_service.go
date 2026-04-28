@@ -3,8 +3,8 @@ package services
 import "forum/backend/internal/models"
 
 type PostStorer interface {
-	CreatePost(userID int, imagePath, content string, categoryIDs []int) (int64, error)
-	UpdatePost(postID int, imagePath, content string) error
+	CreatePost(userID int, title, content string, categoryIDs []int) (*models.Post, error)
+	UpdatePost(postID int, title, content string) error
 	DeletePost(postID int) error
 
 	GetAllPostsOrdered() ([]models.Post, error)

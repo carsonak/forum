@@ -62,12 +62,30 @@ func (db *SQLiteStore) GetPostsByCategory(categoryID int) ([]models.Post, error)
 	return posts, nil
 }
 
-// CreateCategory creates a new category (admin function)
-func (db *SQLiteStore) CreateCategory(name string) (int64, error) {
+// CreateCategory creates a new category (admin function) and returns the full model
+func (db *SQLiteStore) CreateCategory(name string) (*models.Category, error) {
 	query := `INSERT INTO categories (name) VALUES (?)`
 	result, err := db.Exec(query, name)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
-	return result.LastInsertId()
+	id, err := result.LastInsertId()
+	if err != nil {
+		return nil, err
+	}
+	return &models.Category{
+		ID:   int(id),
+		Name: name,
+	}, nil
+}
+
+// GetCategoryByID retrieves a specific category by ID
+func (db *SQLiteStore) GetCategoryByID(id int) (*models.Category, error) {
+	query := `SELECT id, name FROM categories WHERE id = ?`
+	var category models.Category
+	err := db.QueryRow(query, id).Scan(&category.ID, &category.Name)
+	if err != nil {
+		return nil, err
+	}
+	return &category, nil
 }

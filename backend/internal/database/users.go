@@ -2,6 +2,7 @@ package database
 
 import (
 	"database/sql"
+	"time"
 
 	"forum/backend/internal/models"
 )
@@ -28,17 +29,27 @@ func (db *SQLiteStore) GetAllUsers() ([]models.User, error) {
 	return users, nil
 }
 
-// CreateUser inserts a new user
-func (db *SQLiteStore) CreateUser(email, username, avatarPath, passwordHash string) (int64, error) {
+// CreateUser inserts a new user and returns the full user model
+func (db *SQLiteStore) CreateUser(email, username, avatarPath, passwordHash string) (*models.User, error) {
 	query := `INSERT INTO users (email, username, avatar_path, password) VALUES (?, ?, ?, ?)`
 
 	result, err := db.DB.Exec(query, email, username, avatarPath, passwordHash)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 
 	userID, err := result.LastInsertId()
-	return userID, err
+	if err != nil {
+		return nil, err
+	}
+
+	return &models.User{
+		ID:         int(userID),
+		Email:      email,
+		Username:   username,
+		AvatarPath: avatarPath,
+		CreatedAt:  time.Now(),
+	}, nil
 }
 
 // GetUserByID retrieves a user by ID
