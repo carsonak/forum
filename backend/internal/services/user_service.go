@@ -103,33 +103,103 @@ func (s *UserService) Login(email, password string) (*models.User, error) {
 }
 
 func (s *UserService) GetAllUsers() ([]models.User, error) {
-	panic("Not Implemented")
+	users, err := s.Db.GetAllUsers()
+	if err != nil {
+		return nil, NewInternalError("failed to retrieve users", err)
+	}
+	return users, nil
 }
 
 func (s *UserService) GetUserByID(userID int) (*models.User, error) {
-	panic("Not Implemented")
+	if userID <= 0 {
+		return nil, NewValidationError("invalid user id")
+	}
+
+	user, err := s.Db.GetUserByID(userID)
+	if err != nil {
+		return nil, NewInternalError("failed to retrieve user", err)
+	}
+	if user == nil {
+		return nil, NewNotFoundError("user not found")
+	}
+	return user, nil
 }
 
 func (s *UserService) GetMe(userID int) (*models.User, error) {
-	panic("Not Implemented")
+	return s.GetUserByID(userID)
 }
 
 func (s *UserService) UpdateMe(userID int, username, email, avatarPath, password *string) (*models.User, error) {
-	panic("Not Implemented")
+	if userID <= 0 {
+		return nil, NewValidationError("invalid user id")
+	}
+
+	if password != nil {
+		hashedPassword, err := utils.HashPassword(*password)
+		if err != nil {
+			return nil, NewInternalError("failed to hash password", err)
+		}
+		password = &hashedPassword
+	}
+
+	if err := s.Db.UpdateUser(userID, username, email, avatarPath, password); err != nil {
+		return nil, NewInternalError("failed to update user", err)
+	}
+
+	updatedUser, err := s.Db.GetUserByID(userID)
+	if err != nil {
+		return nil, NewInternalError("failed to retrieve updated user", err)
+	}
+	if updatedUser == nil {
+		return nil, NewNotFoundError("user not found")
+	}
+
+	return updatedUser, nil
 }
 
 func (s *UserService) DeleteMe(userID int) error {
-	panic("Not Implemented")
+	if userID <= 0 {
+		return NewValidationError("invalid user id")
+	}
+
+	if err := s.Db.DeleteUser(userID); err != nil {
+		return NewInternalError("failed to delete user", err)
+	}
+	return nil
 }
 
 func (s *UserService) GetMePosts(userID int) ([]models.Post, error) {
-	panic("Not Implemented")
+	if userID <= 0 {
+		return nil, NewValidationError("invalid user id")
+	}
+
+	posts, err := s.Db.GetUserPosts(userID)
+	if err != nil {
+		return nil, NewInternalError("failed to retrieve user posts", err)
+	}
+	return posts, nil
 }
 
 func (s *UserService) GetMeComments(userID int) ([]models.Comment, error) {
-	panic("Not Implemented")
+	if userID <= 0 {
+		return nil, NewValidationError("invalid user id")
+	}
+
+	comments, err := s.Db.GetUserComments(userID)
+	if err != nil {
+		return nil, NewInternalError("failed to retrieve user comments", err)
+	}
+	return comments, nil
 }
 
 func (s *UserService) GetMeLikes(userID int) ([]models.Post, error) {
-	panic("Not Implemented")
+	if userID <= 0 {
+		return nil, NewValidationError("invalid user id")
+	}
+
+	posts, err := s.Db.GetUserLikes(userID)
+	if err != nil {
+		return nil, NewInternalError("failed to retrieve liked posts", err)
+	}
+	return posts, nil
 }
