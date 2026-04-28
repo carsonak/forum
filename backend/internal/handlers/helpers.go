@@ -5,8 +5,6 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"strconv"
-	"strings"
 
 	"forum/backend/internal/dto"
 	"forum/backend/internal/services"
@@ -63,24 +61,8 @@ func writeError(w http.ResponseWriter, message string, status int) {
 }
 
 // writeSuccess writes a standardized success response with optional data.
-func writeSuccess(w http.ResponseWriter, status int, message string, data any) {
+func writeSuccess(w http.ResponseWriter, status int, message string, data dto.DTO) {
 	writeJSON(w, status, dto.Response{Status: "success", Message: message, Data: data})
-}
-
-func parseIDFromPath(r *http.Request, prefix string) (int, error) {
-	path := strings.TrimPrefix(r.URL.Path, prefix)
-	path = strings.TrimSuffix(path, "/")
-	if path == "" {
-		return 0, errors.New("missing id")
-	}
-	if strings.Contains(path, "/") {
-		return 0, errors.New("invalid path")
-	}
-	id, err := strconv.Atoi(path)
-	if err != nil || id <= 0 {
-		return 0, errors.New("invalid id")
-	}
-	return id, nil
 }
 
 // statusCodeFromServiceError returns the appropriate HTTP status for a service error.

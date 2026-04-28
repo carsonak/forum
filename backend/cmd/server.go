@@ -3,7 +3,6 @@ package main
 import (
 	"log"
 	"net/http"
-	"strings"
 	"time"
 
 	"forum/backend/internal/database"
@@ -51,166 +50,46 @@ func NewServer(db *database.SQLiteStore) *Server {
 	mux.Handle("/uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("./uploads"))))
 
 	// Auth
-	mux.HandleFunc("/api/auth/signup", methodHandler(http.MethodPost, handlers.ErrorHandlerAdapter(authHandler.HandleSignUp)))
-	mux.HandleFunc("/api/auth/login", methodHandler(http.MethodPost, handlers.ErrorHandlerAdapter(authHandler.HandleLogin)))
-	mux.HandleFunc("/api/auth/logout", methodHandler(http.MethodPost, auth(handlers.ErrorHandlerAdapter(authHandler.HandleLogout))))
+	mux.HandleFunc("POST /api/auth/signup", handlers.ErrorHandlerAdapter(authHandler.HandleSignUp))
+	mux.HandleFunc("POST /api/auth/login", handlers.ErrorHandlerAdapter(authHandler.HandleLogin))
+	mux.HandleFunc("POST /api/auth/logout", auth(handlers.ErrorHandlerAdapter(authHandler.HandleLogout)))
 
 	// Categories
-	mux.HandleFunc("/api/categories", methodHandler(http.MethodGet, handlers.ErrorHandlerAdapter(categoryHandler.HandleGetCategories)))
-	mux.HandleFunc("/api/categories/", categoriesRouteHandler(categoryHandler))
+	mux.HandleFunc("GET /api/categories", handlers.ErrorHandlerAdapter(categoryHandler.HandleGetCategories))
+	mux.HandleFunc("GET /api/categories/{id}", handlers.ErrorHandlerAdapter(categoryHandler.HandleGetCategoryPosts))
 
 	// Users – specific paths before wildcard
-	mux.HandleFunc("/api/users", methodHandler(http.MethodGet, handlers.ErrorHandlerAdapter(userHandler.HandleGetUsers)))
-	mux.HandleFunc("/api/users/me", usersMeRouteHandler(auth, userHandler))
-	mux.HandleFunc("/api/users/me/posts", methodHandler(http.MethodGet, auth(handlers.ErrorHandlerAdapter(userHandler.HandleGetMePosts))))
-	mux.HandleFunc("/api/users/me/comments", methodHandler(http.MethodGet, auth(handlers.ErrorHandlerAdapter(userHandler.HandleGetMeComments))))
-	mux.HandleFunc("/api/users/me/likes", methodHandler(http.MethodGet, auth(handlers.ErrorHandlerAdapter(userHandler.HandleGetMeLikes))))
-	mux.HandleFunc("/api/users/", methodHandler(http.MethodGet, handlers.ErrorHandlerAdapter(userHandler.HandleGetUser)))
+	mux.HandleFunc("GET /api/users", handlers.ErrorHandlerAdapter(userHandler.HandleGetUsers))
+	mux.HandleFunc("GET /api/users/me", auth(handlers.ErrorHandlerAdapter(userHandler.HandleGetMe)))
+	mux.HandleFunc("PATCH /api/users/me", auth(handlers.ErrorHandlerAdapter(userHandler.HandleUpdateMe)))
+	mux.HandleFunc("DELETE /api/users/me", auth(handlers.ErrorHandlerAdapter(userHandler.HandleDeleteMe)))
+	mux.HandleFunc("GET /api/users/me/posts", auth(handlers.ErrorHandlerAdapter(userHandler.HandleGetMePosts)))
+	mux.HandleFunc("GET /api/users/me/comments", auth(handlers.ErrorHandlerAdapter(userHandler.HandleGetMeComments)))
+	mux.HandleFunc("GET /api/users/me/likes", auth(handlers.ErrorHandlerAdapter(userHandler.HandleGetMeLikes)))
+	mux.HandleFunc("GET /api/users/{id}", handlers.ErrorHandlerAdapter(userHandler.HandleGetUser))
 
 	// Posts
-	mux.HandleFunc("/api/posts", postsRootRouteHandler(auth, contentHandler))
-	mux.HandleFunc("/api/posts/", postsDynamicRouteHandler(auth, contentHandler))
+	mux.HandleFunc("GET /api/posts", handlers.ErrorHandlerAdapter(contentHandler.HandleGetPosts))
+	mux.HandleFunc("POST /api/posts", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleCreatePost)))
+	mux.HandleFunc("GET /api/posts/{id}", handlers.ErrorHandlerAdapter(contentHandler.HandleGetPost))
+	mux.HandleFunc("PATCH /api/posts/{id}", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleUpdatePost)))
+	mux.HandleFunc("DELETE /api/posts/{id}", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleDeletePost)))
+
+	// Post reactions
+	mux.HandleFunc("PUT /api/posts/{id}/reaction", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleReactToPost)))
+	mux.HandleFunc("DELETE /api/posts/{id}/reaction", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleRemovePostReaction)))
 
 	// Comments
-	mux.HandleFunc("/api/comments/", commentsDynamicRouteHandler(auth, contentHandler))
+	mux.HandleFunc("GET /api/posts/{id}/comments", handlers.ErrorHandlerAdapter(contentHandler.HandleGetPostComments))
+	mux.HandleFunc("POST /api/posts/{id}/comments", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleCreateComment)))
+	mux.HandleFunc("PATCH /api/comments/{comment_id}", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleUpdateComment)))
+	mux.HandleFunc("DELETE /api/comments/{comment_id}", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleDeleteComment)))
+
+	// Comment reactions
+	mux.HandleFunc("PUT /api/comments/{comment_id}/reaction", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleReactToComment)))
+	mux.HandleFunc("DELETE /api/comments/{comment_id}/reaction", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleRemoveCommentReaction)))
 
 	return &Server{mux: mux, addr: ":8080"}
-}
-
-func methodHandler(method string, next http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != method {
-			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
-			return
-		}
-		next(w, r)
-	}
-}
-
-func usersMeRouteHandler(auth middleware.MiddlewareDecorator, userHandler *handlers.UserHandler) http.HandlerFunc {
-	get := auth(handlers.ErrorHandlerAdapter(userHandler.HandleGetMe))
-	patch := auth(handlers.ErrorHandlerAdapter(userHandler.HandleUpdateMe))
-	deleteHandler := auth(handlers.ErrorHandlerAdapter(userHandler.HandleDeleteMe))
-
-	return func(w http.ResponseWriter, r *http.Request) {
-		switch r.Method {
-		case http.MethodGet:
-			get(w, r)
-		case http.MethodPatch:
-			patch(w, r)
-		case http.MethodDelete:
-			deleteHandler(w, r)
-		default:
-			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
-		}
-	}
-}
-
-func categoriesRouteHandler(categoryHandler *handlers.CategoryHandler) http.HandlerFunc {
-	get := handlers.ErrorHandlerAdapter(categoryHandler.HandleGetCategoryPosts)
-
-	return func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet {
-			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
-			return
-		}
-		get(w, r)
-	}
-}
-
-func postsRootRouteHandler(auth middleware.MiddlewareDecorator, contentHandler *handlers.ContentHandler) http.HandlerFunc {
-	get := handlers.ErrorHandlerAdapter(contentHandler.HandleGetPosts)
-	post := auth(handlers.ErrorHandlerAdapter(contentHandler.HandleCreatePost))
-
-	return func(w http.ResponseWriter, r *http.Request) {
-		switch r.Method {
-		case http.MethodGet:
-			get(w, r)
-		case http.MethodPost:
-			post(w, r)
-		default:
-			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
-		}
-	}
-}
-
-func postsDynamicRouteHandler(auth middleware.MiddlewareDecorator, contentHandler *handlers.ContentHandler) http.HandlerFunc {
-	getPost := handlers.ErrorHandlerAdapter(contentHandler.HandleGetPost)
-	updatePost := auth(handlers.ErrorHandlerAdapter(contentHandler.HandleUpdatePost))
-	deletePost := auth(handlers.ErrorHandlerAdapter(contentHandler.HandleDeletePost))
-	getComments := handlers.ErrorHandlerAdapter(contentHandler.HandleGetPostComments)
-	createComment := auth(handlers.ErrorHandlerAdapter(contentHandler.HandleCreateComment))
-	reactPost := auth(handlers.ErrorHandlerAdapter(contentHandler.HandleReactToPost))
-	removeReaction := auth(handlers.ErrorHandlerAdapter(contentHandler.HandleRemovePostReaction))
-
-	return func(w http.ResponseWriter, r *http.Request) {
-		path := strings.TrimPrefix(r.URL.Path, "/api/posts/")
-		if strings.HasSuffix(path, "/comments") {
-			switch r.Method {
-			case http.MethodGet:
-				getComments(w, r)
-				return
-			case http.MethodPost:
-				createComment(w, r)
-				return
-			}
-		} else if strings.HasSuffix(path, "/reaction") {
-			switch r.Method {
-			case http.MethodPut:
-				reactPost(w, r)
-				return
-			case http.MethodDelete:
-				removeReaction(w, r)
-				return
-			}
-		} else {
-			switch r.Method {
-			case http.MethodGet:
-				getPost(w, r)
-				return
-			case http.MethodPatch:
-				updatePost(w, r)
-				return
-			case http.MethodDelete:
-				deletePost(w, r)
-				return
-			}
-		}
-
-		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
-	}
-}
-
-func commentsDynamicRouteHandler(auth middleware.MiddlewareDecorator, contentHandler *handlers.ContentHandler) http.HandlerFunc {
-	updateComment := auth(handlers.ErrorHandlerAdapter(contentHandler.HandleUpdateComment))
-	deleteComment := auth(handlers.ErrorHandlerAdapter(contentHandler.HandleDeleteComment))
-	reactComment := auth(handlers.ErrorHandlerAdapter(contentHandler.HandleReactToComment))
-	removeReaction := auth(handlers.ErrorHandlerAdapter(contentHandler.HandleRemoveCommentReaction))
-
-	return func(w http.ResponseWriter, r *http.Request) {
-		path := strings.TrimPrefix(r.URL.Path, "/api/comments/")
-		if strings.HasSuffix(path, "/reaction") {
-			switch r.Method {
-			case http.MethodPut:
-				reactComment(w, r)
-				return
-			case http.MethodDelete:
-				removeReaction(w, r)
-				return
-			}
-		} else {
-			switch r.Method {
-			case http.MethodPatch:
-				updateComment(w, r)
-				return
-			case http.MethodDelete:
-				deleteComment(w, r)
-				return
-			}
-		}
-
-		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
-	}
 }
 
 func (s *Server) ListenAndServe() error {
