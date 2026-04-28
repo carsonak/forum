@@ -172,12 +172,28 @@
         },
         "examples": [{ "type": "like" }]
       },
-      "Error": {
+      "Response": {
         "type": "object",
+        "description": "Standard response wrapper used for all API responses. On success, `data` contains the returned payload. On error, `data` is omitted.",
+        "required": ["status", "message"],
         "properties": {
-          "error": { "type": "string" }
+          "status": {
+            "type": "string",
+            "description": "Indicates whether the request succeeded or failed.",
+            "enum": ["success", "error"]
+          },
+          "message": {
+            "type": "string",
+            "description": "A human-readable description of the result."
+          },
+          "data": {
+            "description": "The response payload. Present on success; omitted on error."
+          }
         },
-        "examples": [{ "error": "A human-readable error message." }]
+        "examples": [
+          { "status": "error", "message": "A human-readable error message." },
+          { "status": "success", "message": "Request completed successfully.", "data": {} }
+        ]
       }
     },
     "responses": {
@@ -185,11 +201,12 @@
         "description": "Unauthorized - Missing or expired session cookie.",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" },
+            "schema": { "$ref": "#/components/schemas/Response" },
             "examples": {
               "unauthorized": {
                 "value": {
-                  "error": "You must be logged in to perform this action."
+                  "status": "error",
+                  "message": "You must be logged in to perform this action."
                 }
               }
             }
@@ -206,11 +223,12 @@
         "description": "Forbidden - You do not have permission to modify this resource.",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" },
+            "schema": { "$ref": "#/components/schemas/Response" },
             "examples": {
               "forbidden": {
                 "value": {
-                  "error": "You are not allowed to modify this resource."
+                  "status": "error",
+                  "message": "You are not allowed to modify this resource."
                 }
               }
             }
@@ -221,10 +239,10 @@
         "description": "Not Found - The requested resource does not exist.",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" },
+            "schema": { "$ref": "#/components/schemas/Response" },
             "examples": {
               "notFound": {
-                "value": { "error": "Resource not found." }
+                "value": { "status": "error", "message": "Resource not found." }
               }
             }
           }
@@ -234,10 +252,10 @@
         "description": "Bad Request - The request body or parameters are invalid.",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" },
+            "schema": { "$ref": "#/components/schemas/Response" },
             "examples": {
               "badRequest": {
-                "value": { "error": "Field 'title' must not be empty." }
+                "value": { "status": "error", "message": "Field 'title' must not be empty." }
               }
             }
           }
@@ -247,10 +265,10 @@
         "description": "Internal Server Error - An unexpected error occurred on the server.",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" },
+            "schema": { "$ref": "#/components/schemas/Response" },
             "examples": {
               "internalServerError": {
-                "value": { "error": "An internal server error occurred." }
+                "value": { "status": "error", "message": "An internal server error occurred." }
               }
             }
           }
@@ -270,8 +288,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Category" }
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Category" } } } }
+                  ]
                 }
               }
             }
@@ -300,8 +320,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Post" }
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } } } }
+                  ]
                 }
               }
             }
@@ -322,8 +344,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/PublicUser" }
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/PublicUser" } } } }
+                  ]
                 }
               }
             }
@@ -369,7 +393,12 @@
             "description": "User created successfully.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PublicUser" }
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/PublicUser" } } }
+                  ]
+                }
               }
             }
           },
@@ -377,10 +406,10 @@
             "description": "Bad Request - A required field is missing/empty, or the email/username is already taken.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" },
+                "schema": { "$ref": "#/components/schemas/Response" },
                 "examples": {
                   "emailTaken": {
-                    "value": { "error": "Email is already taken." }
+                    "value": { "status": "error", "message": "Email is already taken." }
                   }
                 }
               }
@@ -424,7 +453,12 @@
             },
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PrivateUser" }
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/PrivateUser" } } }
+                  ]
+                }
               }
             }
           },
@@ -433,10 +467,10 @@
             "description": "Unauthorized - Incorrect email or password.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" },
+                "schema": { "$ref": "#/components/schemas/Response" },
                 "examples": {
                   "invalidCredentials": {
-                    "value": { "error": "Invalid email or password." }
+                    "value": { "status": "error", "message": "Invalid email or password." }
                   }
                 }
               }
@@ -465,7 +499,12 @@
             "description": "Public details of the requested user.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PublicUser" }
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/PublicUser" } } }
+                  ]
+                }
               }
             }
           },
@@ -485,7 +524,12 @@
             "description": "Details of the authenticated user.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PrivateUser" }
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/PrivateUser" } } }
+                  ]
+                }
               }
             }
           },
@@ -526,7 +570,12 @@
             "description": "User updated successfully.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PrivateUser" }
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/PrivateUser" } } }
+                  ]
+                }
               }
             }
           },
@@ -576,8 +625,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Post" }
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } } } }
+                  ]
                 }
               }
             }
@@ -599,8 +650,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Comment" }
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Comment" } } } }
+                  ]
                 }
               }
             }
@@ -622,8 +675,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Post" }
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } } } }
+                  ]
                 }
               }
             }
@@ -653,8 +708,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Post" }
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } } } }
+                  ]
                 }
               }
             }
@@ -701,7 +758,12 @@
             "description": "Post created successfully.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Post" }
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Post" } } }
+                  ]
+                }
               }
             }
           },
@@ -709,10 +771,10 @@
             "description": "Bad Request - e.g., empty title, empty content, or no categories selected.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" },
+                "schema": { "$ref": "#/components/schemas/Response" },
                 "examples": {
                   "emptyTitle": {
-                    "value": { "error": "Post title must not be empty." }
+                    "value": { "status": "error", "message": "Post title must not be empty." }
                   }
                 }
               }
@@ -742,7 +804,12 @@
             "description": "A post object.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Post" }
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Post" } } }
+                  ]
+                }
               }
             }
           },
@@ -787,7 +854,12 @@
             "description": "Post updated successfully.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Post" }
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Post" } } }
+                  ]
+                }
               }
             }
           },
@@ -842,7 +914,12 @@
             "description": "Reaction registered. Returns the updated post with new like/dislike counts.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Post" }
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Post" } } }
+                  ]
+                }
               }
             }
           },
@@ -862,7 +939,12 @@
             "description": "Reaction removed. Returns the updated post with new like/dislike counts.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Post" }
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Post" } } }
+                  ]
+                }
               }
             }
           },
@@ -892,8 +974,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Comment" }
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Comment" } } } }
+                  ]
                 }
               }
             }
@@ -927,7 +1011,12 @@
             "description": "Comment created successfully.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Comment" }
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Comment" } } }
+                  ]
+                }
               }
             }
           },
@@ -935,10 +1024,10 @@
             "description": "Bad Request - e.g., empty comment content.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" },
+                "schema": { "$ref": "#/components/schemas/Response" },
                 "examples": {
                   "emptyContent": {
-                    "value": { "error": "Comment content must not be empty." }
+                    "value": { "status": "error", "message": "Comment content must not be empty." }
                   }
                 }
               }
@@ -985,7 +1074,12 @@
             "description": "Comment updated successfully.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Comment" }
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Response" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Comment" } } }
+                  ]
+                }
               }
             }
           },
