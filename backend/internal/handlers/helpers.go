@@ -75,7 +75,7 @@ func statusCodeFromServiceError(err error) int {
 
 // getURLParamInt safely retrieves an integer URL parameter and returns a validation error if missing or invalid.
 func getURLParamInt(r *http.Request, param string) (int, error) {
-	valStr := r.URL.Query().Get(param)
+	valStr := r.PathValue(param)
 	if valStr == "" {
 		return 0, services.NewValidationError(fmt.Sprintf("%s is required", param))
 	}

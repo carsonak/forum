@@ -82,12 +82,12 @@ func NewServer(db *database.SQLiteStore) *Server {
 	// Comments
 	mux.HandleFunc("GET /api/posts/{id}/comments", handlers.ErrorHandlerAdapter(contentHandler.HandleGetPostComments))
 	mux.HandleFunc("POST /api/posts/{id}/comments", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleCreateComment)))
-	mux.HandleFunc("PATCH /api/comments/{comment_id}", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleUpdateComment)))
-	mux.HandleFunc("DELETE /api/comments/{comment_id}", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleDeleteComment)))
+	mux.HandleFunc("PATCH /api/comments/{id}", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleUpdateComment)))
+	mux.HandleFunc("DELETE /api/comments/{id}", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleDeleteComment)))
 
 	// Comment reactions
-	mux.HandleFunc("PUT /api/comments/{comment_id}/reaction", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleReactToComment)))
-	mux.HandleFunc("DELETE /api/comments/{comment_id}/reaction", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleRemoveCommentReaction)))
+	mux.HandleFunc("PUT /api/comments/{id}/reaction", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleReactToComment)))
+	mux.HandleFunc("DELETE /api/comments/{id}/reaction", auth(handlers.ErrorHandlerAdapter(contentHandler.HandleRemoveCommentReaction)))
 
 	return &Server{mux: mux, addr: ":8080"}
 }

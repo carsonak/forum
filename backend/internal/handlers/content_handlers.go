@@ -62,7 +62,7 @@ func (h *ContentHandler) HandleCreatePost(w http.ResponseWriter, r *http.Request
 }
 
 func (h *ContentHandler) HandleGetPost(w http.ResponseWriter, r *http.Request) error {
-	postID, err := getURLParamInt(r, "post_id")
+	postID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}
@@ -82,7 +82,7 @@ func (h *ContentHandler) HandleUpdatePost(w http.ResponseWriter, r *http.Request
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	postID, err := getURLParamInt(r, "post_id")
+	postID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}
@@ -120,7 +120,7 @@ func (h *ContentHandler) HandleDeletePost(w http.ResponseWriter, r *http.Request
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	postID, err := getURLParamInt(r, "post_id")
+	postID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}
@@ -136,7 +136,7 @@ func (h *ContentHandler) HandleDeletePost(w http.ResponseWriter, r *http.Request
 // --- Comments ---
 
 func (h *ContentHandler) HandleGetPostComments(w http.ResponseWriter, r *http.Request) error {
-	postID, err := getURLParamInt(r, "post_id")
+	postID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}
@@ -156,7 +156,7 @@ func (h *ContentHandler) HandleCreateComment(w http.ResponseWriter, r *http.Requ
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	postID, err := getURLParamInt(r, "post_id")
+	postID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}
@@ -188,7 +188,7 @@ func (h *ContentHandler) HandleUpdateComment(w http.ResponseWriter, r *http.Requ
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	commentID, err := getURLParamInt(r, "comment_id")
+	commentID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}
@@ -220,7 +220,7 @@ func (h *ContentHandler) HandleDeleteComment(w http.ResponseWriter, r *http.Requ
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	commentID, err := getURLParamInt(r, "comment_id")
+	commentID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}
@@ -241,7 +241,7 @@ func (h *ContentHandler) HandleReactToPost(w http.ResponseWriter, r *http.Reques
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	postID, err := getURLParamInt(r, "post_id")
+	postID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}
@@ -269,7 +269,7 @@ func (h *ContentHandler) HandleRemovePostReaction(w http.ResponseWriter, r *http
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	postID, err := getURLParamInt(r, "post_id")
+	postID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}
@@ -289,12 +289,12 @@ func (h *ContentHandler) HandleReactToComment(w http.ResponseWriter, r *http.Req
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	postID, err := getURLParamInt(r, "post_id")
+	postID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}
 
-	commentID, err := getURLParamInt(r, "comment_id")
+	commentID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}
@@ -322,7 +322,7 @@ func (h *ContentHandler) HandleRemoveCommentReaction(w http.ResponseWriter, r *h
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	commentID, err := getURLParamInt(r, "comment_id")
+	commentID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}
