@@ -3,8 +3,10 @@ package handlers
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
+	"strconv"
 
 	"forum/backend/internal/dto"
 	"forum/backend/internal/services"
@@ -69,4 +71,19 @@ func writeSuccess(w http.ResponseWriter, status int, message string, data any) {
 func statusCodeFromServiceError(err error) int {
 	status, _ := getAPIError(err)
 	return status
+}
+
+// getURLParamInt safely retrieves an integer URL parameter and returns a validation error if missing or invalid.
+func getURLParamInt(r *http.Request, param string) (int, error) {
+	valStr := r.URL.Query().Get(param)
+	if valStr == "" {
+		return 0, services.NewValidationError(fmt.Sprintf("%s is required", param))
+	}
+
+	val, err := strconv.Atoi(valStr)
+	if err != nil || val <= 0 {
+		return 0, services.NewValidationError(fmt.Sprintf("invalid %s", param))
+	}
+
+	return val, nil
 }

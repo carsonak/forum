@@ -1,9 +1,8 @@
 package handlers
 
 import (
- 	"encoding/json"
+	"encoding/json"
 	"net/http"
-	"strconv"
 
 	"forum/backend/internal/dto"
 
@@ -27,14 +26,9 @@ func (h *UserHandler) HandleGetUsers(w http.ResponseWriter, r *http.Request) err
 }
 
 func (h *UserHandler) HandleGetUser(w http.ResponseWriter, r *http.Request) error {
-	userIDStr := r.URL.Query().Get("user_id")
-	if userIDStr == "" {
-		return services.NewValidationError("user_id is required")
-	}
-
-	userID, err := strconv.Atoi(userIDStr)
-	if err != nil || userID <= 0 {
-		return services.NewValidationError("invalid user_id")
+	userID, err := getURLParamInt(r, "user_id")
+	if err != nil {
+		return err
 	}
 
 	user, err := h.UserService.GetUserByID(userID)

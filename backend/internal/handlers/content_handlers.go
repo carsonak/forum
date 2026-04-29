@@ -1,9 +1,8 @@
 package handlers
 
 import (
- 	"encoding/json"
+	"encoding/json"
 	"net/http"
-	"strconv"
 
 	"forum/backend/internal/dto"
 
@@ -63,14 +62,9 @@ func (h *ContentHandler) HandleCreatePost(w http.ResponseWriter, r *http.Request
 }
 
 func (h *ContentHandler) HandleGetPost(w http.ResponseWriter, r *http.Request) error {
-	postIDStr := r.URL.Query().Get("post_id")
-	if postIDStr == "" {
-		return services.NewValidationError("post_id is required")
-	}
-
-	postID, err := strconv.Atoi(postIDStr)
-	if err != nil || postID <= 0 {
-		return services.NewValidationError("invalid post_id")
+	postID, err := getURLParamInt(r, "post_id")
+	if err != nil {
+		return err
 	}
 
 	post, err := h.PostService.GetPostByID(postID)
@@ -88,14 +82,9 @@ func (h *ContentHandler) HandleUpdatePost(w http.ResponseWriter, r *http.Request
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	postIDStr := r.URL.Query().Get("post_id")
-	if postIDStr == "" {
-		return services.NewValidationError("post_id is required")
-	}
-
-	postID, err := strconv.Atoi(postIDStr)
-	if err != nil || postID <= 0 {
-		return services.NewValidationError("invalid post_id")
+	postID, err := getURLParamInt(r, "post_id")
+	if err != nil {
+		return err
 	}
 
 	var req struct {
@@ -131,14 +120,9 @@ func (h *ContentHandler) HandleDeletePost(w http.ResponseWriter, r *http.Request
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	postIDStr := r.URL.Query().Get("post_id")
-	if postIDStr == "" {
-		return services.NewValidationError("post_id is required")
-	}
-
-	postID, err := strconv.Atoi(postIDStr)
-	if err != nil || postID <= 0 {
-		return services.NewValidationError("invalid post_id")
+	postID, err := getURLParamInt(r, "post_id")
+	if err != nil {
+		return err
 	}
 
 	if err := h.PostService.DeletePost(postID, userID); err != nil {
@@ -152,14 +136,9 @@ func (h *ContentHandler) HandleDeletePost(w http.ResponseWriter, r *http.Request
 // --- Comments ---
 
 func (h *ContentHandler) HandleGetPostComments(w http.ResponseWriter, r *http.Request) error {
-	postIDStr := r.URL.Query().Get("post_id")
-	if postIDStr == "" {
-		return services.NewValidationError("post_id is required")
-	}
-
-	postID, err := strconv.Atoi(postIDStr)
-	if err != nil || postID <= 0 {
-		return services.NewValidationError("invalid post_id")
+	postID, err := getURLParamInt(r, "post_id")
+	if err != nil {
+		return err
 	}
 
 	comments, err := h.CommentService.GetCommentsByPostID(postID)
@@ -177,14 +156,9 @@ func (h *ContentHandler) HandleCreateComment(w http.ResponseWriter, r *http.Requ
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	postIDStr := r.URL.Query().Get("post_id")
-	if postIDStr == "" {
-		return services.NewValidationError("post_id is required")
-	}
-
-	postID, err := strconv.Atoi(postIDStr)
-	if err != nil || postID <= 0 {
-		return services.NewValidationError("invalid post_id")
+	postID, err := getURLParamInt(r, "post_id")
+	if err != nil {
+		return err
 	}
 
 	var req struct {
@@ -214,14 +188,9 @@ func (h *ContentHandler) HandleUpdateComment(w http.ResponseWriter, r *http.Requ
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	commentIDStr := r.URL.Query().Get("comment_id")
-	if commentIDStr == "" {
-		return services.NewValidationError("comment_id is required")
-	}
-
-	commentID, err := strconv.Atoi(commentIDStr)
-	if err != nil || commentID <= 0 {
-		return services.NewValidationError("invalid comment_id")
+	commentID, err := getURLParamInt(r, "comment_id")
+	if err != nil {
+		return err
 	}
 
 	var req struct {
@@ -251,14 +220,9 @@ func (h *ContentHandler) HandleDeleteComment(w http.ResponseWriter, r *http.Requ
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	commentIDStr := r.URL.Query().Get("comment_id")
-	if commentIDStr == "" {
-		return services.NewValidationError("comment_id is required")
-	}
-
-	commentID, err := strconv.Atoi(commentIDStr)
-	if err != nil || commentID <= 0 {
-		return services.NewValidationError("invalid comment_id")
+	commentID, err := getURLParamInt(r, "comment_id")
+	if err != nil {
+		return err
 	}
 
 	if err := h.CommentService.DeleteComment(commentID, userID); err != nil {
@@ -277,14 +241,9 @@ func (h *ContentHandler) HandleReactToPost(w http.ResponseWriter, r *http.Reques
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	postIDStr := r.URL.Query().Get("post_id")
-	if postIDStr == "" {
-		return services.NewValidationError("post_id is required")
-	}
-
-	postID, err := strconv.Atoi(postIDStr)
-	if err != nil || postID <= 0 {
-		return services.NewValidationError("invalid post_id")
+	postID, err := getURLParamInt(r, "post_id")
+	if err != nil {
+		return err
 	}
 
 	var req struct {
@@ -310,14 +269,9 @@ func (h *ContentHandler) HandleRemovePostReaction(w http.ResponseWriter, r *http
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	postIDStr := r.URL.Query().Get("post_id")
-	if postIDStr == "" {
-		return services.NewValidationError("post_id is required")
-	}
-
-	postID, err := strconv.Atoi(postIDStr)
-	if err != nil || postID <= 0 {
-		return services.NewValidationError("invalid post_id")
+	postID, err := getURLParamInt(r, "post_id")
+	if err != nil {
+		return err
 	}
 
 	post, err := h.ReactionService.RemovePostReaction(userID, postID)
@@ -335,24 +289,14 @@ func (h *ContentHandler) HandleReactToComment(w http.ResponseWriter, r *http.Req
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	postIDStr := r.URL.Query().Get("post_id")
-	if postIDStr == "" {
-		return services.NewValidationError("post_id is required")
+	postID, err := getURLParamInt(r, "post_id")
+	if err != nil {
+		return err
 	}
 
-	postID, err := strconv.Atoi(postIDStr)
-	if err != nil || postID <= 0 {
-		return services.NewValidationError("invalid post_id")
-	}
-
-	commentIDStr := r.URL.Query().Get("comment_id")
-	if commentIDStr == "" {
-		return services.NewValidationError("comment_id is required")
-	}
-
-	commentID, err := strconv.Atoi(commentIDStr)
-	if err != nil || commentID <= 0 {
-		return services.NewValidationError("invalid comment_id")
+	commentID, err := getURLParamInt(r, "comment_id")
+	if err != nil {
+		return err
 	}
 
 	var req struct {
@@ -378,14 +322,9 @@ func (h *ContentHandler) HandleRemoveCommentReaction(w http.ResponseWriter, r *h
 		return services.NewValidationError("invalid user ID in context")
 	}
 
-	commentIDStr := r.URL.Query().Get("comment_id")
-	if commentIDStr == "" {
-		return services.NewValidationError("comment_id is required")
-	}
-
-	commentID, err := strconv.Atoi(commentIDStr)
-	if err != nil || commentID <= 0 {
-		return services.NewValidationError("invalid comment_id")
+	commentID, err := getURLParamInt(r, "comment_id")
+	if err != nil {
+		return err
 	}
 
 	comment, err := h.ReactionService.RemoveCommentReaction(userID, commentID)
