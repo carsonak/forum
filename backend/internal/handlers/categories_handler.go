@@ -34,7 +34,7 @@ func (h *CategoryHandler) HandleGetCategoryPosts(w http.ResponseWriter, r *http.
 		return services.NewValidationError("invalid category_id")
 	}
 
-	posts, err := h.PostService.GetPostsByCategoryID(categoryID)
+	posts, err := h.PostService.GetPostsByCategory(categoryID)
 	if err != nil {
 		return err
 	}

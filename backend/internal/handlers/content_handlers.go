@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"forum/backend/internal/dto"
+	"forum/backend/internal/models"
 	"forum/backend/internal/services"
 )
 
@@ -35,15 +35,23 @@ func (h *ContentHandler) HandleCreatePost(w http.ResponseWriter, r *http.Request
 	}
 
 	var req struct {
-		Title   string `json:"title"`
-		Content string `json:"content"`
+		Title       string `json:"title"`
+		Content     string `json:"content"`
+		ImagePath   string `json:"image_path"`
+		CategoryIDs []int  `json:"category_ids"`
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		return services.NewValidationError("invalid request body")
 	}
 
-	post, err := h.PostService.CreatePost(userID, req.Title, req.Content)
+	post, err := h.PostService.CreatePost(&models.Post{
+		UserID:      userID,
+		Title:       req.Title,
+		Content:     req.Content,
+		ImagePath:   req.ImagePath,
+		CategoryIDs: req.CategoryIDs,
+	})
 	if err != nil {
 		return err
 	}
@@ -90,13 +98,25 @@ func (h *ContentHandler) HandleUpdatePost(w http.ResponseWriter, r *http.Request
 		return services.NewValidationError("invalid post_id")
 	}
 
-	var req dto.Post
+	var req struct {
+		Title       string `json:"title"`
+		Content     string `json:"content"`
+		ImagePath   string `json:"image_path"`
+		CategoryIDs []int  `json:"category_ids"`
+	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		return services.NewValidationError("invalid request body")
 	}
 
-	post, err := h.PostService.UpdatePost(postID, userID, req.Title, req.Content)
+	post, err := h.PostService.UpdatePost(&models.Post{
+		ID:          postID,
+		UserID:      userID,
+		Title:       req.Title,
+		Content:     req.Content,
+		ImagePath:   req.ImagePath,
+		CategoryIDs: req.CategoryIDs,
+	})
 	if err != nil {
 		return err
 	}
@@ -177,7 +197,11 @@ func (h *ContentHandler) HandleCreateComment(w http.ResponseWriter, r *http.Requ
 		return services.NewValidationError("invalid request body")
 	}
 
-	comment, err := h.CommentService.CreateComment(postID, userID, req.Content)
+	comment, err := h.CommentService.CreateComment(&models.Comment{
+		PostID:  postID,
+		UserID:  userID,
+		Content: req.Content,
+	})
 	if err != nil {
 		return err
 	}
@@ -211,7 +235,11 @@ func (h *ContentHandler) HandleUpdateComment(w http.ResponseWriter, r *http.Requ
 		return services.NewValidationError("invalid request body")
 	}
 
-	comment, err := h.CommentService.UpdateComment(commentID, userID, req.Content)
+	comment, err := h.CommentService.UpdateComment(&models.Comment{
+		ID:      commentID,
+		UserID:  userID,
+		Content: req.Content,
+	})
 	if err != nil {
 		return err
 	}

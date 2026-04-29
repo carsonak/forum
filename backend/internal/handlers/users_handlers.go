@@ -60,6 +60,7 @@ func (h *UserHandler) HandleGetMe(w http.ResponseWriter, r *http.Request) error 
 	w.WriteHeader(http.StatusOK)
 	return json.NewEncoder(w).Encode(user)
 }
+
 func (h *UserHandler) HandleUpdateMe(w http.ResponseWriter, r *http.Request) error {
 	userID, ok := r.Context().Value("userID").(int)
 	if !ok || userID <= 0 {

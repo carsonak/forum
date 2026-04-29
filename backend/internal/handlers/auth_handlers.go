@@ -20,7 +20,7 @@ func (h *AuthHandler) HandleSignUp(w http.ResponseWriter, r *http.Request) error
 		return services.NewValidationError("Invalid JSON")
 	}
 
-	user, err := h.UserService.SignUp(newUser.Email, newUser.Username, newUser.Password, newUser.AvatarPath)
+	user, err := h.UserService.SignUp(&newUser)
 	if err != nil {
 		return err
 	}
