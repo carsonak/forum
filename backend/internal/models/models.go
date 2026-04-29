@@ -1,6 +1,9 @@
 package models
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 type User struct {
 	ID         int       `json:"id"`
@@ -21,12 +24,27 @@ type Post struct {
 	ID     int `json:"id"`
 	UserID int `json:"user_id"`
 
-	Content    string   `json:"content"`
-	ImagePath  string   `json:"image_path,omitempty"`
-	Categories []string `json:"categories,omitempty"`
+	Title       string   `json:"title"`
+	Content     string   `json:"content"`
+	ImagePath   string   `json:"image_path,omitempty"`
+	Categories  []string `json:"categories,omitempty"`
+	CategoryIDs []int    `json:"category_ids,omitempty"` // used for create/update input; not persisted directly
 
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+func (p *Post) Validate() error {
+	if p.UserID <= 0 {
+		return fmt.Errorf("invalid user ID")
+	}
+	if p.Title == "" {
+		return fmt.Errorf("title cannot be empty")
+	}
+	if p.Content == "" {
+		return fmt.Errorf("content cannot be empty")
+	}
+	return nil
 }
 
 type Comment struct {
@@ -36,6 +54,19 @@ type Comment struct {
 	Content   string    `json:"content"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+func (c *Comment) Validate() error {
+	if c.PostID <= 0 {
+		return fmt.Errorf("invalid post ID")
+	}
+	if c.UserID <= 0 {
+		return fmt.Errorf("invalid user ID")
+	}
+	if c.Content == "" {
+		return fmt.Errorf("content cannot be empty")
+	}
+	return nil
 }
 
 type Category struct {
