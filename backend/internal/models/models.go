@@ -30,6 +30,10 @@ type Post struct {
 	Categories  []string `json:"categories,omitempty"`
 	CategoryIDs []int    `json:"category_ids,omitempty"` // used for create/update input; not persisted directly
 
+	Likes        int `json:"likes"`
+	Dislikes     int `json:"dislikes"`
+	CommentCount int `json:"comment_count"`
+
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }

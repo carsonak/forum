@@ -2,6 +2,8 @@ package database
 
 import (
 	"database/sql"
+	"fmt"
+	"strings"
 	"time"
 
 	"forum/backend/internal/models"
@@ -22,6 +24,7 @@ func (db *SQLiteStore) GetAllPosts() ([]models.Post, error) {
 	defer rows.Close()
 
 	var posts []models.Post
+	var postIDs []int
 	for rows.Next() {
 		var post models.Post
 		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.ImagePath,
@@ -30,14 +33,71 @@ func (db *SQLiteStore) GetAllPosts() ([]models.Post, error) {
 			return nil, err
 		}
 
-		categories, err := db.GetPostCategories(post.ID)
+		posts = append(posts, post)
+		postIDs = append(postIDs, post.ID)
+	}
+
+	if len(postIDs) > 0 {
+		// Bulk fetch categories
+		categoriesMap, err := db.getPostsCategoriesBulk(postIDs)
 		if err == nil {
-			post.Categories = categories
+			for i := range posts {
+				posts[i].Categories = categoriesMap[posts[i].ID]
+			}
 		}
 
-		posts = append(posts, post)
+		// Bulk fetch stats
+		statsMap, err := db.GetPostsStats(postIDs)
+		if err == nil {
+			for i := range posts {
+				if stats, ok := statsMap[posts[i].ID]; ok {
+					posts[i].Likes = stats.Likes
+					posts[i].Dislikes = stats.Dislikes
+					posts[i].CommentCount = stats.CommentCount
+				}
+			}
+		}
 	}
+
 	return posts, nil
+}
+
+// getPostsCategoriesBulk fetches categories for multiple posts efficiently
+func (db *SQLiteStore) getPostsCategoriesBulk(postIDs []int) (map[int][]string, error) {
+	if len(postIDs) == 0 {
+		return make(map[int][]string), nil
+	}
+
+	placeholders := make([]string, len(postIDs))
+	args := make([]any, len(postIDs))
+	for i, id := range postIDs {
+		placeholders[i] = "?"
+		args[i] = id
+	}
+
+	query := fmt.Sprintf(`
+        SELECT pc.post_id, c.name
+        FROM categories c
+        JOIN post_categories pc ON c.id = pc.category_id
+        WHERE pc.post_id IN (%s)
+    `, strings.Join(placeholders, ", "))
+
+	rows, err := db.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	result := make(map[int][]string)
+	for rows.Next() {
+		var postID int
+		var name string
+		if err := rows.Scan(&postID, &name); err != nil {
+			return nil, err
+		}
+		result[postID] = append(result[postID], name)
+	}
+	return result, nil
 }
 
 // GetPostCategories returns category names for a post
@@ -148,6 +208,16 @@ func (db *SQLiteStore) GetPostByID(postID int) (*models.Post, error) {
 
 	categories, _ := db.GetPostCategories(postID)
 	post.Categories = categories
+
+	// Fetch single post stats
+	statsMap, err := db.GetPostsStats([]int{postID})
+	if err == nil {
+		if stats, ok := statsMap[postID]; ok {
+			post.Likes = stats.Likes
+			post.Dislikes = stats.Dislikes
+			post.CommentCount = stats.CommentCount
+		}
+	}
 
 	return &post, nil
 }

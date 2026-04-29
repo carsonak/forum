@@ -4,7 +4,6 @@ import (
 	"net/http"
 
 	"forum/backend/internal/dto"
-
 )
 
 // CategoryHandler handles category endpoints.
