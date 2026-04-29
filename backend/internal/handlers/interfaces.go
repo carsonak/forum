@@ -32,6 +32,7 @@ type PostServicer interface {
 	DeletePost(postID, userID int) error
 	GetAllCategories() ([]models.Category, error)
 	GetPostsByCategory(categoryID int) ([]models.Post, error)
+	GetPostsByCategoryID(categoryID int) ([]models.Post, error)
 }
 
 // CommentServicer is the interface that ContentHandler depends on.
