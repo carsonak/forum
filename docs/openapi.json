@@ -89,6 +89,7 @@
         "type": "object",
         "properties": {
           "id": { "type": "integer" },
+          "title": { "type": "string" },
           "image_path": { "type": "string", "format": "uri-reference" },
           "content": { "type": "string" },
           "author": { "$ref": "#/components/schemas/PublicUser" },
@@ -107,6 +108,7 @@
             "id": 42,
             "title": "My first post",
             "content": "This is the body of the post.",
+            "image_path": "/uploads/posts/550e8400-e29b-41d4-a716-446655440010.png",
             "author": {
               "id": 1,
               "username": "john_doe",
