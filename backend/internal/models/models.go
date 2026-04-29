@@ -18,14 +18,15 @@ type Session struct {
 }
 
 type Post struct {
-	ID         int       `json:"id"`
-	UserID     int       `json:"user_id"`
-	Title      string    `json:"title"`
-	Content    string    `json:"content"`
-	ImagePath  string    `json:"image_path,omitempty"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
-	Categories []string  `json:"categories,omitempty"`
+	ID     int `json:"id"`
+	UserID int `json:"user_id"`
+
+	Content    string   `json:"content"`
+	ImagePath  string   `json:"image_path,omitempty"`
+	Categories []string `json:"categories,omitempty"`
+
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 type Comment struct {

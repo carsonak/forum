@@ -41,9 +41,11 @@ func ToCategories(cats []models.Category) []Category {
 // Categories are mapped by name only since domain queries return names, not IDs.
 func ToPost(p *models.Post) Post {
 	cats := make([]Category, len(p.Categories))
+
 	for i, name := range p.Categories {
 		cats[i] = Category{Name: name}
 	}
+
 	return Post{
 		ID:         p.ID,
 		ImagePath:  p.ImagePath,
