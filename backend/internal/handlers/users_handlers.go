@@ -117,9 +117,33 @@ func (h *UserHandler) HandleGetMePosts(w http.ResponseWriter, r *http.Request) e
 }
 
 func (h *UserHandler) HandleGetMeComments(w http.ResponseWriter, r *http.Request) error {
-	panic("Not Implemented")
+    userID, ok := r.Context().Value("userID").(int)
+    if !ok || userID <= 0 {
+        return services.NewValidationError("invalid user ID in context")
+    }
+
+    comments, err := h.UserService.GetMeComments(userID)
+    if err != nil {
+        return err
+    }
+
+    w.Header().Set("Content-Type", "application/json")
+    w.WriteHeader(http.StatusOK)
+    return json.NewEncoder(w).Encode(comments)
 }
 
 func (h *UserHandler) HandleGetMeLikes(w http.ResponseWriter, r *http.Request) error {
-	panic("Not Implemented")
+    userID, ok := r.Context().Value("userID").(int)
+    if !ok || userID <= 0 {
+        return services.NewValidationError("invalid user ID in context")
+    }
+
+    likes, err := h.UserService.GetMeLikes(userID)
+    if err != nil {
+        return err
+    }
+
+    w.Header().Set("Content-Type", "application/json")
+    w.WriteHeader(http.StatusOK)
+    return json.NewEncoder(w).Encode(likes)
 }
