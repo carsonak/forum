@@ -10,6 +10,9 @@ type PostStorer interface {
     GetPostByID(postID int) (*models.Post, error)
     GetAllPosts() ([]models.Post, error)
     GetPostsByUserID(userID int) ([]models.Post, error)
+
+    GetAllCategories()([]models.Category, error)
+    GetPostsByCategoryID(categoryID int) ([]models.Post, error)
 }
 
 type PostService struct {
@@ -120,6 +123,25 @@ func (s *PostService) GetPostsByUserID(userID int) ([]models.Post, error) {
     }
 
     posts, err := s.Db.GetPostsByUserID(userID)
+    if err != nil {
+        return nil, NewInternalError("error while querying DB", err)
+    }
+    return posts, nil
+}
+func (s *PostService) GetAllCategories() ([]models.Category, error) {
+    categories, err := s.Db.GetAllCategories()
+    if err != nil {
+        return nil, NewInternalError("error while querying DB", err)
+    }
+    return categories, nil
+}
+
+func (s *PostService) GetPostsByCategoryID(categoryID int) ([]models.Post, error) {
+    if categoryID <= 0 {
+        return nil, NewValidationError("invalid category ID")
+    }
+
+    posts, err := s.Db.GetPostsByCategoryID(categoryID)
     if err != nil {
         return nil, NewInternalError("error while querying DB", err)
     }
