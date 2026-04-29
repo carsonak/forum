@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
+ 	"forum/backend/internal/middleware"
 	"forum/backend/internal/services"
 )
 
@@ -46,7 +47,7 @@ func (h *UserHandler) HandleGetUser(w http.ResponseWriter, r *http.Request) erro
 }
 
 func (h *UserHandler) HandleGetMe(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -62,7 +63,7 @@ func (h *UserHandler) HandleGetMe(w http.ResponseWriter, r *http.Request) error 
 }
 
 func (h *UserHandler) HandleUpdateMe(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -89,7 +90,7 @@ func (h *UserHandler) HandleUpdateMe(w http.ResponseWriter, r *http.Request) err
 }
 
 func (h *UserHandler) HandleDeleteMe(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -103,7 +104,7 @@ func (h *UserHandler) HandleDeleteMe(w http.ResponseWriter, r *http.Request) err
 }
 
 func (h *UserHandler) HandleGetMePosts(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -119,7 +120,7 @@ func (h *UserHandler) HandleGetMePosts(w http.ResponseWriter, r *http.Request) e
 }
 
 func (h *UserHandler) HandleGetMeComments(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -135,7 +136,7 @@ func (h *UserHandler) HandleGetMeComments(w http.ResponseWriter, r *http.Request
 }
 
 func (h *UserHandler) HandleGetMeLikes(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}

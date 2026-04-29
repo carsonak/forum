@@ -12,6 +12,12 @@ type contextKey string
 // UserIDKey is the context key under which the authenticated user's ID is stored.
 const UserIDKey contextKey = "userID"
 
+// GetUserID retrieves the authenticated user's ID from the request context.
+func GetUserID(ctx context.Context) (int, bool) {
+	userID, ok := ctx.Value(UserIDKey).(int)
+	return userID, ok
+}
+
 // SessionValidator is satisfied by any service that can validate a session token.
 type SessionValidator interface {
 	ValidateSession(sessionID string) (int, bool)

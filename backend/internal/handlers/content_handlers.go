@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"forum/backend/internal/models"
+ 	"forum/backend/internal/middleware"
 	"forum/backend/internal/services"
 )
 
@@ -29,7 +30,7 @@ func (h *ContentHandler) HandleGetPosts(w http.ResponseWriter, r *http.Request) 
 }
 
 func (h *ContentHandler) HandleCreatePost(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -83,7 +84,7 @@ func (h *ContentHandler) HandleGetPost(w http.ResponseWriter, r *http.Request) e
 }
 
 func (h *ContentHandler) HandleUpdatePost(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -127,7 +128,7 @@ func (h *ContentHandler) HandleUpdatePost(w http.ResponseWriter, r *http.Request
 }
 
 func (h *ContentHandler) HandleDeletePost(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -174,7 +175,7 @@ func (h *ContentHandler) HandleGetPostComments(w http.ResponseWriter, r *http.Re
 }
 
 func (h *ContentHandler) HandleCreateComment(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -212,7 +213,7 @@ func (h *ContentHandler) HandleCreateComment(w http.ResponseWriter, r *http.Requ
 }
 
 func (h *ContentHandler) HandleUpdateComment(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -250,7 +251,7 @@ func (h *ContentHandler) HandleUpdateComment(w http.ResponseWriter, r *http.Requ
 }
 
 func (h *ContentHandler) HandleDeleteComment(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -276,7 +277,7 @@ func (h *ContentHandler) HandleDeleteComment(w http.ResponseWriter, r *http.Requ
 // --- Reactions ---
 
 func (h *ContentHandler) HandleReactToPost(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -310,7 +311,7 @@ func (h *ContentHandler) HandleReactToPost(w http.ResponseWriter, r *http.Reques
 }
 
 func (h *ContentHandler) HandleRemovePostReaction(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -336,7 +337,7 @@ func (h *ContentHandler) HandleRemovePostReaction(w http.ResponseWriter, r *http
 }
 
 func (h *ContentHandler) HandleReactToComment(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
@@ -380,7 +381,7 @@ func (h *ContentHandler) HandleReactToComment(w http.ResponseWriter, r *http.Req
 }
 
 func (h *ContentHandler) HandleRemoveCommentReaction(w http.ResponseWriter, r *http.Request) error {
-	userID, ok := r.Context().Value("userID").(int)
+	userID, ok := middleware.GetUserID(r.Context())
 	if !ok || userID <= 0 {
 		return services.NewValidationError("invalid user ID in context")
 	}
