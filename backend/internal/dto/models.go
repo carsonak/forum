@@ -1,6 +1,9 @@
 package dto
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 // DTO is a marker interface that restricts which types may be used as response
 // payloads. Every concrete DTO struct must implement IsDTO to satisfy this
@@ -86,6 +89,19 @@ type PrivateUser struct {
 	Password   string    `json:"password"`
 	AvatarPath string    `json:"avatar_path"`
 	CreatedAt  time.Time `json:"created_at"`
+}
+
+func (u PrivateUser) Validate() error {
+	if u.Email == "" {
+		return fmt.Errorf("email cannot be empty")
+	}
+	if u.Username == "" {
+		return fmt.Errorf("username cannot be empty")
+	}
+	if u.Password == "" {
+		return fmt.Errorf("password cannot be empty")
+	}
+	return nil
 }
 
 func (PrivateUser) IsDTO() {}
