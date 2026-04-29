@@ -1,9 +1,10 @@
 package handlers
 
 import (
-	"encoding/json"
 	"net/http"
 	"strconv"
+
+	"forum/backend/internal/dto"
 
 	"forum/backend/internal/services"
 )
@@ -18,9 +19,8 @@ func (h *CategoryHandler) HandleGetCategories(w http.ResponseWriter, r *http.Req
 	if err != nil {
 		return err
 	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(categories)
+	writeSuccess(w, http.StatusOK, "categories retrieved successfully", dto.ToCategories(categories))
+	return nil
 }
 
 func (h *CategoryHandler) HandleGetCategoryPosts(w http.ResponseWriter, r *http.Request) error {
@@ -39,7 +39,6 @@ func (h *CategoryHandler) HandleGetCategoryPosts(w http.ResponseWriter, r *http.
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(posts)
+	writeSuccess(w, http.StatusOK, "posts by category retrieved successfully", dto.ToPosts(posts))
+	return nil
 }

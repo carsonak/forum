@@ -61,7 +61,7 @@ func writeError(w http.ResponseWriter, message string, status int) {
 }
 
 // writeSuccess writes a standardized success response with optional data.
-func writeSuccess(w http.ResponseWriter, status int, message string, data dto.DTO) {
+func writeSuccess(w http.ResponseWriter, status int, message string, data any) {
 	writeJSON(w, status, dto.Response{Status: "success", Message: message, Data: data})
 }
 

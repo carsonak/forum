@@ -1,11 +1,13 @@
 package handlers
 
 import (
-	"encoding/json"
+ 	"encoding/json"
 	"net/http"
 	"strconv"
 
- 	"forum/backend/internal/middleware"
+	"forum/backend/internal/dto"
+
+	"forum/backend/internal/middleware"
 	"forum/backend/internal/services"
 )
 
@@ -20,9 +22,8 @@ func (h *UserHandler) HandleGetUsers(w http.ResponseWriter, r *http.Request) err
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(users)
+	writeSuccess(w, http.StatusOK, "users retrieved successfully", dto.ToPublicUsers(users))
+	return nil
 }
 
 func (h *UserHandler) HandleGetUser(w http.ResponseWriter, r *http.Request) error {
@@ -41,9 +42,8 @@ func (h *UserHandler) HandleGetUser(w http.ResponseWriter, r *http.Request) erro
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(user)
+	writeSuccess(w, http.StatusOK, "user retrieved successfully", dto.ToPublicUser(user))
+	return nil
 }
 
 func (h *UserHandler) HandleGetMe(w http.ResponseWriter, r *http.Request) error {
@@ -57,9 +57,8 @@ func (h *UserHandler) HandleGetMe(w http.ResponseWriter, r *http.Request) error 
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(user)
+	writeSuccess(w, http.StatusOK, "profile retrieved successfully", dto.ToPrivateUser(user))
+	return nil
 }
 
 func (h *UserHandler) HandleUpdateMe(w http.ResponseWriter, r *http.Request) error {
@@ -84,9 +83,8 @@ func (h *UserHandler) HandleUpdateMe(w http.ResponseWriter, r *http.Request) err
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(user)
+	writeSuccess(w, http.StatusOK, "profile updated successfully", dto.ToPrivateUser(user))
+	return nil
 }
 
 func (h *UserHandler) HandleDeleteMe(w http.ResponseWriter, r *http.Request) error {
@@ -114,9 +112,8 @@ func (h *UserHandler) HandleGetMePosts(w http.ResponseWriter, r *http.Request) e
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(posts)
+	writeSuccess(w, http.StatusOK, "posts retrieved successfully", dto.ToPosts(posts))
+	return nil
 }
 
 func (h *UserHandler) HandleGetMeComments(w http.ResponseWriter, r *http.Request) error {
@@ -130,9 +127,8 @@ func (h *UserHandler) HandleGetMeComments(w http.ResponseWriter, r *http.Request
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(comments)
+	writeSuccess(w, http.StatusOK, "comments retrieved successfully", dto.ToComments(comments))
+	return nil
 }
 
 func (h *UserHandler) HandleGetMeLikes(w http.ResponseWriter, r *http.Request) error {
@@ -146,7 +142,6 @@ func (h *UserHandler) HandleGetMeLikes(w http.ResponseWriter, r *http.Request) e
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(likes)
+	writeSuccess(w, http.StatusOK, "liked posts retrieved successfully", dto.ToPosts(likes))
+	return nil
 }

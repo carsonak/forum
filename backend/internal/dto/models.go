@@ -109,7 +109,7 @@ func (PrivateUser) IsDTO() {}
 type Response struct {
 	Status  string `json:"status"`
 	Message string `json:"message"`
-	Data    DTO    `json:"data,omitempty"`
+	Data    any    `json:"data,omitempty"`
 }
 
 func (Response) IsDTO() {}

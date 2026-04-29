@@ -1,12 +1,14 @@
 package handlers
 
 import (
-	"encoding/json"
+ 	"encoding/json"
 	"net/http"
 	"strconv"
 
+	"forum/backend/internal/dto"
+
+	"forum/backend/internal/middleware"
 	"forum/backend/internal/models"
- 	"forum/backend/internal/middleware"
 	"forum/backend/internal/services"
 )
 
@@ -24,9 +26,8 @@ func (h *ContentHandler) HandleGetPosts(w http.ResponseWriter, r *http.Request) 
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(posts)
+	writeSuccess(w, http.StatusOK, "posts retrieved successfully", dto.ToPosts(posts))
+	return nil
 }
 
 func (h *ContentHandler) HandleCreatePost(w http.ResponseWriter, r *http.Request) error {
@@ -57,9 +58,8 @@ func (h *ContentHandler) HandleCreatePost(w http.ResponseWriter, r *http.Request
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	return json.NewEncoder(w).Encode(post)
+	writeSuccess(w, http.StatusCreated, "post created successfully", dto.ToPost(post))
+	return nil
 }
 
 func (h *ContentHandler) HandleGetPost(w http.ResponseWriter, r *http.Request) error {
@@ -78,9 +78,8 @@ func (h *ContentHandler) HandleGetPost(w http.ResponseWriter, r *http.Request) e
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(post)
+	writeSuccess(w, http.StatusOK, "post retrieved successfully", dto.ToPost(post))
+	return nil
 }
 
 func (h *ContentHandler) HandleUpdatePost(w http.ResponseWriter, r *http.Request) error {
@@ -122,9 +121,8 @@ func (h *ContentHandler) HandleUpdatePost(w http.ResponseWriter, r *http.Request
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(post)
+	writeSuccess(w, http.StatusOK, "post updated successfully", dto.ToPost(post))
+	return nil
 }
 
 func (h *ContentHandler) HandleDeletePost(w http.ResponseWriter, r *http.Request) error {
@@ -169,9 +167,8 @@ func (h *ContentHandler) HandleGetPostComments(w http.ResponseWriter, r *http.Re
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(comments)
+	writeSuccess(w, http.StatusOK, "comments retrieved successfully", dto.ToComments(comments))
+	return nil
 }
 
 func (h *ContentHandler) HandleCreateComment(w http.ResponseWriter, r *http.Request) error {
@@ -207,9 +204,8 @@ func (h *ContentHandler) HandleCreateComment(w http.ResponseWriter, r *http.Requ
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	return json.NewEncoder(w).Encode(comment)
+	writeSuccess(w, http.StatusCreated, "comment created successfully", dto.ToComment(comment))
+	return nil
 }
 
 func (h *ContentHandler) HandleUpdateComment(w http.ResponseWriter, r *http.Request) error {
@@ -245,9 +241,8 @@ func (h *ContentHandler) HandleUpdateComment(w http.ResponseWriter, r *http.Requ
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(comment)
+	writeSuccess(w, http.StatusOK, "comment updated successfully", dto.ToComment(comment))
+	return nil
 }
 
 func (h *ContentHandler) HandleDeleteComment(w http.ResponseWriter, r *http.Request) error {
@@ -305,9 +300,8 @@ func (h *ContentHandler) HandleReactToPost(w http.ResponseWriter, r *http.Reques
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(post)
+	writeSuccess(w, http.StatusOK, "post reaction recorded successfully", dto.ToPost(post))
+	return nil
 }
 
 func (h *ContentHandler) HandleRemovePostReaction(w http.ResponseWriter, r *http.Request) error {
@@ -331,9 +325,8 @@ func (h *ContentHandler) HandleRemovePostReaction(w http.ResponseWriter, r *http
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(post)
+	writeSuccess(w, http.StatusOK, "post reaction removed successfully", dto.ToPost(post))
+	return nil
 }
 
 func (h *ContentHandler) HandleReactToComment(w http.ResponseWriter, r *http.Request) error {
@@ -375,9 +368,8 @@ func (h *ContentHandler) HandleReactToComment(w http.ResponseWriter, r *http.Req
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(comment)
+	writeSuccess(w, http.StatusOK, "comment reaction recorded successfully", dto.ToComment(comment))
+	return nil
 }
 
 func (h *ContentHandler) HandleRemoveCommentReaction(w http.ResponseWriter, r *http.Request) error {
@@ -401,7 +393,6 @@ func (h *ContentHandler) HandleRemoveCommentReaction(w http.ResponseWriter, r *h
 		return err
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	return json.NewEncoder(w).Encode(comment)
+	writeSuccess(w, http.StatusOK, "comment reaction removed successfully", dto.ToComment(comment))
+	return nil
 }

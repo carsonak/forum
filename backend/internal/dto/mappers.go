@@ -87,3 +87,12 @@ func ToComments(comments []models.Comment) []Comment {
 
 	return result
 }
+
+// ToPublicUsers converts a slice of domain Users to transport representations.
+func ToPublicUsers(users []models.User) []PublicUser {
+	result := make([]PublicUser, len(users))
+	for i := range users {
+		result[i] = ToPublicUser(&users[i])
+	}
+	return result
+}
