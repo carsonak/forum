@@ -1041,10 +1041,10 @@
         }
       }
     },
-    "/comments/{comment_id}": {
+    "/comments/{id}": {
       "parameters": [
         {
-          "name": "comment_id",
+          "name": "id",
           "in": "path",
           "required": true,
           "description": "Unique ID of the comment.",
@@ -1108,10 +1108,10 @@
         }
       }
     },
-    "/comments/{comment_id}/reaction": {
+    "/comments/{id}/reaction": {
       "parameters": [
         {
-          "name": "comment_id",
+          "name": "id",
           "in": "path",
           "required": true,
           "description": "Unique ID of the comment.",
