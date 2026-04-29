@@ -29,7 +29,7 @@ func (db *SQLiteStore) GetAllCategories() ([]models.Category, error) {
 // GetPostsByCategory returns all posts in a specific category
 func (db *SQLiteStore) GetPostsByCategory(categoryID int) ([]models.Post, error) {
 	query := `
-        SELECT DISTINCT p.id, p.user_id, p.title, p.content, p.created_at, p.updated_at
+        SELECT DISTINCT p.id, p.user_id, p.title, p.content, p.image_path, p.created_at, p.updated_at
         FROM posts p
         JOIN post_categories pc ON p.id = pc.post_id
         WHERE pc.category_id = ?
@@ -45,7 +45,7 @@ func (db *SQLiteStore) GetPostsByCategory(categoryID int) ([]models.Post, error)
 	var posts []models.Post
 	for rows.Next() {
 		var post models.Post
-		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content,
+		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.ImagePath,
 			&post.CreatedAt, &post.UpdatedAt)
 		if err != nil {
 			return nil, err

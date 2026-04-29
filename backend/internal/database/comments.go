@@ -36,9 +36,9 @@ func (db *SQLiteStore) GetCommentsByPostID(postID int) ([]models.Comment, error)
 }
 
 // CreateComment inserts a new comment on a post and returns the full comment model
-func (db *SQLiteStore) CreateComment(postID, userID int, content string) (*models.Comment, error) {
+func (db *SQLiteStore) CreateComment(comment *models.Comment) (*models.Comment, error) {
 	query := `INSERT INTO comments (post_id, user_id, content) VALUES (?, ?, ?)`
-	result, err := db.Exec(query, postID, userID, content)
+	result, err := db.Exec(query, comment.PostID, comment.UserID, comment.Content)
 	if err != nil {
 		return nil, err
 	}
@@ -50,18 +50,18 @@ func (db *SQLiteStore) CreateComment(postID, userID int, content string) (*model
 	now := time.Now()
 	return &models.Comment{
 		ID:        int(commentID),
-		PostID:    postID,
-		UserID:    userID,
-		Content:   content,
+		PostID:    comment.PostID,
+		UserID:    comment.UserID,
+		Content:   comment.Content,
 		CreatedAt: now,
 		UpdatedAt: now,
 	}, nil
 }
 
 // UpdateComment updates a specific comment
-func (db *SQLiteStore) UpdateComment(commentID int, content string) error {
-	query := `UPDATE comments SET content = ? WHERE id = ?`
-	_, err := db.Exec(query, content, commentID)
+func (db *SQLiteStore) UpdateComment(comment *models.Comment) error {
+	query := `UPDATE comments SET content = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`
+	_, err := db.Exec(query, comment.Content, comment.ID)
 	return err
 }
 

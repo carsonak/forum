@@ -32,10 +32,10 @@ func (db *SQLiteStore) GetAllUsers() ([]models.User, error) {
 }
 
 // CreateUser inserts a new user and returns the full user model
-func (db *SQLiteStore) CreateUser(email, username, avatarPath, passwordHash string) (*models.User, error) {
+func (db *SQLiteStore) CreateUser(user *models.User) (*models.User, error) {
 	query := `INSERT INTO users (email, username, avatar_path, password) VALUES (?, ?, ?, ?)`
 
-	result, err := db.DB.Exec(query, email, username, avatarPath, passwordHash)
+	result, err := db.DB.Exec(query, user.Email, user.Username, user.AvatarPath, user.Password)
 	if err != nil {
 		return nil, err
 	}
@@ -47,9 +47,9 @@ func (db *SQLiteStore) CreateUser(email, username, avatarPath, passwordHash stri
 
 	return &models.User{
 		ID:         int(userID),
-		Email:      email,
-		Username:   username,
-		AvatarPath: avatarPath,
+		Email:      user.Email,
+		Username:   user.Username,
+		AvatarPath: user.AvatarPath,
 		CreatedAt:  time.Now(),
 	}, nil
 }
@@ -99,10 +99,10 @@ func (db *SQLiteStore) GetUserByUsername(username string) (*models.User, error) 
 	return &user, nil
 }
 
-// GetUserPosts gets all posts by a user
-func (db *SQLiteStore) GetUserPosts(userID int) ([]models.Post, error) {
+// GetPostsByUserID gets all posts by a user
+func (db *SQLiteStore) GetPostsByUserID(userID int) ([]models.Post, error) {
 	query := `
-        SELECT p.id, p.user_id, p.title, p.content, p.created_at, p.updated_at
+        SELECT p.id, p.user_id, p.title, p.content, p.image_path, p.created_at, p.updated_at
         FROM posts p
         WHERE p.user_id = ?
         ORDER BY p.created_at DESC
@@ -117,7 +117,7 @@ func (db *SQLiteStore) GetUserPosts(userID int) ([]models.Post, error) {
 	var posts []models.Post
 	for rows.Next() {
 		var post models.Post
-		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content,
+		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.ImagePath,
 			&post.CreatedAt, &post.UpdatedAt)
 		if err != nil {
 			return nil, err
@@ -220,7 +220,7 @@ func (db *SQLiteStore) GetUsersByIDs(userIDs []int) (map[int]models.User, error)
 // GetUserLikes gets all posts liked by a user
 func (db *SQLiteStore) GetUserLikes(userID int) ([]models.Post, error) {
 	query := `
-        SELECT p.id, p.user_id, p.title, p.content, p.created_at, p.updated_at
+        SELECT p.id, p.user_id, p.title, p.content, p.image_path, p.created_at, p.updated_at
         FROM post_votes pv
         JOIN posts p ON pv.post_id = p.id
         WHERE pv.user_id = ? AND pv.vote_type = 1
@@ -236,7 +236,7 @@ func (db *SQLiteStore) GetUserLikes(userID int) ([]models.Post, error) {
 	var posts []models.Post
 	for rows.Next() {
 		var post models.Post
-		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content,
+		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.ImagePath,
 			&post.CreatedAt, &post.UpdatedAt)
 		if err != nil {
 			return nil, err
