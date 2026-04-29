@@ -1,13 +1,12 @@
 package services
 
 import (
-	"forum/backend/internal/dto"
 	"forum/backend/internal/models"
 )
 
 type PostStorer interface {
-	CreatePost(userID int, title, content string) (*models.Post, error)
-	UpdatePost(postID int, title, content *string) error
+	CreatePost(post *models.Post) (*models.Post, error)
+	UpdatePost(post *models.Post) error
 	DeletePost(postID int) error
 
 	GetPostByID(postID int) (*models.Post, error)
@@ -15,29 +14,23 @@ type PostStorer interface {
 	GetPostsByUserID(userID int) ([]models.Post, error)
 
 	GetAllCategories() ([]models.Category, error)
-	GetPostsByCategoryID(categoryID int) ([]models.Post, error)
+	GetPostsByCategory(categoryID int) ([]models.Post, error)
 }
 
 type PostService struct {
 	Db PostStorer
 }
 
-func (s *PostService) CreatePost(userID int, title, content string) (*models.Post, error) {
-	if userID <= 0 {
-		return nil, NewValidationError("invalid user ID")
-	}
-	if title == "" {
-		return nil, NewValidationError("title cannot be empty")
-	}
-	if content == "" {
-		return nil, NewValidationError("content cannot be empty")
+func (s *PostService) CreatePost(post *models.Post) (*models.Post, error) {
+	if err := post.Validate(); err != nil {
+		return nil, NewValidationError(err.Error())
 	}
 
-	post, err := s.Db.CreatePost(userID, title, content)
+	created, err := s.Db.CreatePost(post)
 	if err != nil {
 		return nil, NewInternalError("error while creating post", err)
 	}
-	return post, nil
+	return created, nil
 }
 
 func (s *PostService) GetPostByID(postID int) (*models.Post, error) {
@@ -63,36 +56,30 @@ func (s *PostService) GetAllPosts() ([]models.Post, error) {
 	return posts, nil
 }
 
-func (s *PostService) UpdatePost(newPost *dto.Post) (*models.Post, error) {
-	if newPost.postID <= 0 {
+func (s *PostService) UpdatePost(post *models.Post) (*models.Post, error) {
+	if post.ID <= 0 {
 		return nil, NewValidationError("invalid post ID")
 	}
-	if userID <= 0 {
-		return nil, NewValidationError("invalid user ID")
-	}
-	if title != nil && *title == "" {
-		return nil, NewValidationError("title cannot be empty")
-	}
-	if content != nil && *content == "" {
-		return nil, NewValidationError("content cannot be empty")
+	if err := post.Validate(); err != nil {
+		return nil, NewValidationError(err.Error())
 	}
 
-	post, err := s.Db.GetPostByID(postID)
+	existing, err := s.Db.GetPostByID(post.ID)
 	if err != nil {
 		return nil, NewInternalError("error while querying DB", err)
 	}
-	if post == nil {
+	if existing == nil {
 		return nil, NewNotFoundError("post not found")
 	}
-	if post.UserID != userID {
+	if existing.UserID != post.UserID {
 		return nil, NewValidationError("not allowed to update post")
 	}
 
-	if err := s.Db.UpdatePost(postID, title, content); err != nil {
+	if err := s.Db.UpdatePost(post); err != nil {
 		return nil, NewInternalError("error while updating post", err)
 	}
 
-	return s.GetPostByID(postID)
+	return s.GetPostByID(post.ID)
 }
 
 func (s *PostService) DeletePost(postID, userID int) error {
@@ -140,12 +127,12 @@ func (s *PostService) GetAllCategories() ([]models.Category, error) {
 	return categories, nil
 }
 
-func (s *PostService) GetPostsByCategoryID(categoryID int) ([]models.Post, error) {
+func (s *PostService) GetPostsByCategory(categoryID int) ([]models.Post, error) {
 	if categoryID <= 0 {
 		return nil, NewValidationError("invalid category ID")
 	}
 
-	posts, err := s.Db.GetPostsByCategoryID(categoryID)
+	posts, err := s.Db.GetPostsByCategory(categoryID)
 	if err != nil {
 		return nil, NewInternalError("error while querying DB", err)
 	}

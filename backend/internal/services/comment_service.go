@@ -3,8 +3,8 @@ package services
 import "forum/backend/internal/models"
 
 type CommentStorer interface {
-	CreateComment(postID, userID int, content string) (*models.Comment, error)
-	UpdateComment(commentID int, content string) error
+	CreateComment(comment *models.Comment) (*models.Comment, error)
+	UpdateComment(comment *models.Comment) error
 	DeleteComment(commentID int) error
 
 	GetCommentByID(commentID int) (*models.Comment, error)
@@ -15,21 +15,15 @@ type CommentService struct {
 	Db CommentStorer
 }
 
-func (s *CommentService) CreateComment(postID, userID int, content string) (*models.Comment, error) {
-	if postID <= 0 {
-		return nil, NewValidationError("Invalidation post ID")
+func (s *CommentService) CreateComment(comment *models.Comment) (*models.Comment, error) {
+	if err := comment.Validate(); err != nil {
+		return nil, NewValidationError(err.Error())
 	}
-	if userID <= 0 {
-		return nil, NewValidationError("Invalid user ID")
-	}
-	if content == "" {
-		return nil, NewValidationError("content cannot be empty")
-	}
-	comment, err := s.Db.CreateComment(postID, userID, content)
+	created, err := s.Db.CreateComment(comment)
 	if err != nil {
 		return nil, NewInternalError("error while creating comment", err)
 	}
-	return comment, nil
+	return created, nil
 }
 
 func (s *CommentService) GetCommentByID(commentID int) (*models.Comment, error) {
@@ -58,33 +52,30 @@ func (s *CommentService) GetCommentsByPostID(postID int) ([]models.Comment, erro
 	return comments, nil
 }
 
-func (s *CommentService) UpdateComment(commentID, userID int, content string) (*models.Comment, error) {
-	if commentID <= 0 {
+func (s *CommentService) UpdateComment(comment *models.Comment) (*models.Comment, error) {
+	if comment.ID <= 0 {
 		return nil, NewValidationError("invalid comment ID")
 	}
-	if userID <= 0 {
-		return nil, NewValidationError("invalid user ID")
-	}
-	if content == "" {
-		return nil, NewValidationError("content cannot be empty")
+	if err := comment.Validate(); err != nil {
+		return nil, NewValidationError(err.Error())
 	}
 
-	comment, err := s.Db.GetCommentByID(commentID)
+	existing, err := s.Db.GetCommentByID(comment.ID)
 	if err != nil {
 		return nil, NewInternalError("error while querying DB", err)
 	}
-	if comment == nil {
+	if existing == nil {
 		return nil, NewNotFoundError("comment not found")
 	}
-	if comment.UserID != userID {
+	if existing.UserID != comment.UserID {
 		return nil, NewValidationError("not allowed to update comment")
 	}
 
-	if err := s.Db.UpdateComment(commentID, content); err != nil {
+	if err := s.Db.UpdateComment(comment); err != nil {
 		return nil, NewInternalError("error while updating comment", err)
 	}
 
-	return s.GetCommentByID(commentID)
+	return s.GetCommentByID(comment.ID)
 }
 
 func (s *CommentService) DeleteComment(commentID, userID int) error {

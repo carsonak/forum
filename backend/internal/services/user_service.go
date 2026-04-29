@@ -1,12 +1,13 @@
 package services
 
 import (
+	"forum/backend/internal/dto"
 	"forum/backend/internal/models"
 	"forum/backend/internal/utils"
 )
 
 type UserStorer interface {
-	CreateUser(email, username, avatarPath, passwordHash string) (*models.User, error)
+	CreateUser(user *models.User) (*models.User, error)
 	UpdateUser(userID int, username, email, avatarPath, passwordHash *string) error
 	DeleteUser(userID int) error
 
@@ -16,59 +17,53 @@ type UserStorer interface {
 	GetUserByUsername(username string) (*models.User, error)
 	GetUserComments(userID int) ([]models.Comment, error)
 	GetUserLikes(userID int) ([]models.Post, error)
-	GetUserPosts(userID int) ([]models.Post, error)
+	GetPostsByUserID(userID int) ([]models.Post, error)
 }
 
 type UserService struct {
 	Db UserStorer
 }
 
-func (s *UserService) SignUp(email, username, password, avatarPath string) (*models.User, error) {
-	// - Validate required fields (email, username, password)
-	if email == "" {
-		return nil, NewValidationError("email cannot be empty")
-	}
-
-	if username == "" {
-		return nil, NewValidationError("username cannot be empty")
-	}
-
-	if password == "" {
-		return nil, NewValidationError("password cannot be empty")
+func (s *UserService) SignUp(user *dto.PrivateUser) (*models.User, error) {
+	if err := user.Validate(); err != nil {
+		return nil, NewValidationError(err.Error())
 	}
 
 	// - Check if email/username already exists
-	userInDB, err := s.Db.GetUserByEmail(email)
+	userInDB, err := s.Db.GetUserByEmail(user.Email)
 	if err != nil {
 		return nil, NewInternalError("error while querying DB", err)
 	}
-
 	if userInDB != nil {
 		return nil, NewConflictError("email already exists")
 	}
 
-	userInDB, err = s.Db.GetUserByUsername(username)
+	userInDB, err = s.Db.GetUserByUsername(user.Username)
 	if err != nil {
 		return nil, NewInternalError("error while querying DB", err)
 	}
-
 	if userInDB != nil {
 		return nil, NewConflictError("username already exists")
 	}
 
 	// - Hash password
-	password, err = utils.HashPassword(password)
+	hashed, err := utils.HashPassword(user.Password)
 	if err != nil {
 		return nil, NewInternalError("error while hashing password", err)
 	}
 
 	// - Create user in database
-	user, err := s.Db.CreateUser(email, username, avatarPath, password)
+	created, err := s.Db.CreateUser(&models.User{
+		Email:      user.Email,
+		Username:   user.Username,
+		AvatarPath: user.AvatarPath,
+		Password:   hashed,
+	})
 	if err != nil {
 		return nil, NewInternalError("error while creating user", err)
 	}
 
-	return user, nil
+	return created, nil
 }
 
 func (s *UserService) Login(email, password string) (*models.User, error) {
@@ -191,7 +186,7 @@ func (s *UserService) GetMePosts(userID int) ([]models.Post, error) {
 		return nil, NewValidationError("invalid user ID")
 	}
 
-	posts, err := s.Db.GetUserPosts(userID)
+	posts, err := s.Db.GetPostsByUserID(userID)
 	if err != nil {
 		return nil, NewInternalError("error while querying DB", err)
 	}
