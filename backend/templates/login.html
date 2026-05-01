@@ -5,55 +5,42 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Login - Forum</title>
-    <link rel="stylesheet" href="static/styles.css" />
+    <link rel="stylesheet" href="static/style.css" />
   </head>
+
   <body>
-    <!-- NAVBAR -->
-    <header class="navbar">
-      <div class="logo">Forum</div>
-      <div class="nav-actions">
-        <a href="/">Home</a>
-        <a href="/signup">Sign Up</a>
-      </div>
-    </header>
-
     <!-- AUTH CONTAINER -->
-    <div class="auth-container">
-      <div class="auth-card">
-        <h1>Welcome Back</h1>
-        <p>Login to your forum account</p>
+    <div class="auth-page">
+      <div class="auth-wrapper">
+        <div class="auth-logo">Forum</div>
 
-        <form id="loginForm">
-          <div class="form-group">
-            <label for="email">Email Address</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="you@example.com"
-              required
-            />
-          </div>
+        <h1 class="auth-title">Welcome back User</h1>
 
-          <div class="form-group">
-            <label for="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Enter your password"
-              required
-            />
-          </div>
+        <form id="loginForm" class="auth-form">
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="email@example.com"
+            required
+          />
+
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Password"
+            required
+          />
+
+          <p class="auth-switch">
+            Don’t have an account? <a href="/signup">SignUp</a>
+          </p>
+
+          <button type="submit" class="auth-btn">Sign In</button>
 
           <div id="message"></div>
-
-          <button type="submit">Login</button>
         </form>
-
-        <div class="auth-link">
-          Don't have an account? <a href="/signup">Sign up here</a>
-        </div>
       </div>
     </div>
 
