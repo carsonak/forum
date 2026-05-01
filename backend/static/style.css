@@ -258,3 +258,82 @@ textarea {
   background: var(--gray-200);
   margin: 2rem 0;
 }
+
+
+
+/* ================= added by me ================= */
+/* ================= AUTH PAGE (MODERN UI) ================= */
+
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #f3f4f6;
+}
+
+.auth-wrapper {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+
+.auth-logo {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
+  color: #111;
+}
+
+.auth-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-form input {
+  padding: 1rem;
+  border-radius: 10px;
+  border: none;
+  background: #e5e7eb;
+  font-size: 1rem;
+}
+
+.auth-form input:focus {
+  outline: none;
+  background: #d1d5db;
+}
+
+.auth-switch {
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.auth-switch a {
+  color: #f97316;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.auth-btn {
+  margin-top: 1rem;
+  padding: 0.9rem;
+  border-radius: 10px;
+  border: none;
+  background: #000;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.auth-btn:hover {
+  opacity: 0.9;
+}
