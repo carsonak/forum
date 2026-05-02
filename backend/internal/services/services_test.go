@@ -93,11 +93,11 @@ func (m *mockPostStorer) GetPostsByCategory(categoryID int) ([]models.Post, erro
 }
 
 type mockCommentStorer struct {
-	createCommentFunc      func(comment *models.Comment) (*models.Comment, error)
-	getCommentByIDFunc     func(commentID int) (*models.Comment, error)
+	createCommentFunc       func(comment *models.Comment) (*models.Comment, error)
+	getCommentByIDFunc      func(commentID int) (*models.Comment, error)
 	getCommentsByPostIDFunc func(postID int) ([]models.Comment, error)
-	updateCommentFunc      func(comment *models.Comment) (*models.Comment, error)
-	deleteCommentFunc      func(commentID int) error
+	updateCommentFunc       func(comment *models.Comment) error
+	deleteCommentFunc       func(commentID int) error
 }
 
 func (m *mockCommentStorer) CreateComment(comment *models.Comment) (*models.Comment, error) {
@@ -109,37 +109,37 @@ func (m *mockCommentStorer) GetCommentByID(commentID int) (*models.Comment, erro
 func (m *mockCommentStorer) GetCommentsByPostID(postID int) ([]models.Comment, error) {
 	return m.getCommentsByPostIDFunc(postID)
 }
-func (m *mockCommentStorer) UpdateComment(comment *models.Comment) (*models.Comment, error) {
+func (m *mockCommentStorer) UpdateComment(comment *models.Comment) error {
 	return m.updateCommentFunc(comment)
 }
 func (m *mockCommentStorer) DeleteComment(commentID int) error { return m.deleteCommentFunc(commentID) }
 
 type mockReactionStorer struct {
-	reactToPostFunc          func(userID, postID int, reactionType int) error
-	removePostReactionFunc   func(userID, postID int) error
-	getPostStatsFunc         func(postID int) (*models.PostStats, error)
-	reactToCommentFunc       func(userID, postID, commentID int, reactionType int) error
-	removeCommentReactionFunc func(userID, commentID int) error
-	getCommentStatsFunc       func(commentID int) (*models.CommentStats, error)
+	voteOnPostFunc         func(userID, postID, voteType int) error
+	voteOnCommentFunc      func(userID, commentID, voteType int) error
+	getUserPostVoteFunc    func(userID, postID int) (int, error)
+	getUserCommentVoteFunc func(userID, commentID int) (int, error)
+	getPostByIDFunc        func(postID int) (*models.Post, error)
+	getCommentByIDFunc     func(commentID int) (*models.Comment, error)
 }
 
-func (m *mockReactionStorer) ReactToPost(userID, postID int, reactionType int) error {
-	return m.reactToPostFunc(userID, postID, reactionType)
+func (m *mockReactionStorer) VoteOnPost(userID, postID, voteType int) error {
+	return m.voteOnPostFunc(userID, postID, voteType)
 }
-func (m *mockReactionStorer) RemovePostReaction(userID, postID int) error {
-	return m.removePostReactionFunc(userID, postID)
+func (m *mockReactionStorer) VoteOnComment(userID, commentID, voteType int) error {
+	return m.voteOnCommentFunc(userID, commentID, voteType)
 }
-func (m *mockReactionStorer) GetPostStats(postID int) (*models.PostStats, error) {
-	return m.getPostStatsFunc(postID)
+func (m *mockReactionStorer) GetUserPostVote(userID, postID int) (int, error) {
+	return m.getUserPostVoteFunc(userID, postID)
 }
-func (m *mockReactionStorer) ReactToComment(userID, postID, commentID int, reactionType int) error {
-	return m.reactToCommentFunc(userID, postID, commentID, reactionType)
+func (m *mockReactionStorer) GetUserCommentVote(userID, commentID int) (int, error) {
+	return m.getUserCommentVoteFunc(userID, commentID)
 }
-func (m *mockReactionStorer) RemoveCommentReaction(userID, commentID int) error {
-	return m.removeCommentReactionFunc(userID, commentID)
+func (m *mockReactionStorer) GetPostByID(postID int) (*models.Post, error) {
+	return m.getPostByIDFunc(postID)
 }
-func (m *mockReactionStorer) GetCommentStats(commentID int) (*models.CommentStats, error) {
-	return m.getCommentStatsFunc(commentID)
+func (m *mockReactionStorer) GetCommentByID(commentID int) (*models.Comment, error) {
+	return m.getCommentByIDFunc(commentID)
 }
 
 // --- Tests ---
@@ -241,17 +241,12 @@ func TestCommentService_CreateComment(t *testing.T) {
 
 func TestReactionService_ReactToPost(t *testing.T) {
 	mr := &mockReactionStorer{
-		reactToPostFunc: func(userID, postID, reactionType int) error { return nil },
-		getPostStatsFunc: func(postID int) (*models.PostStats, error) {
-			return &models.PostStats{Likes: 1}, nil
-		},
-	}
-	mp := &mockPostStorer{
+		voteOnPostFunc: func(userID, postID, reactionType int) error { return nil },
 		getPostByIDFunc: func(postID int) (*models.Post, error) {
-			return &models.Post{ID: postID}, nil
+			return &models.Post{ID: postID, Likes: 1}, nil
 		},
 	}
-	s := &ReactionService{Db: mr, PostDb: mp}
+	s := &ReactionService{Db: mr}
 
 	post, err := s.ReactToPost(1, 1, "like")
 	if err != nil {
