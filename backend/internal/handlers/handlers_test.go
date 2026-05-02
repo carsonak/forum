@@ -7,6 +7,7 @@ import (
 	"forum/backend/internal/dto"
 	"forum/backend/internal/middleware"
 	"forum/backend/internal/models"
+	"forum/backend/internal/services"
 	"net/http"
 	"net/http/httptest"
 	"testing"
