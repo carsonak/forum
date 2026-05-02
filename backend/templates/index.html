@@ -31,7 +31,9 @@
       <main class="container">
         <!-- FILTER -->
         <div class="filters-modern">
-          <a href="/" class="filter-pill {{if eq .SelectedCategoryID 0}}active{{end}}">All</a>
+          <a href="/" class="filter-pill {{if and (eq .SelectedCategoryID 0) (or (eq .CurrentFilter "") (eq .CurrentFilter "all"))}}active{{end}}">All</a>
+          <a href="/?filter=myposts" class="filter-pill {{if eq .CurrentFilter "myposts"}}active{{end}}">My Posts</a>
+          <a href="/?filter=liked" class="filter-pill {{if eq .CurrentFilter "liked"}}active{{end}}">Liked</a>
           {{range .Categories}}
           <a href="/?category={{.ID}}" class="filter-pill {{if eq $.SelectedCategoryID .ID}}active{{end}}">{{.Name}}</a>
           {{end}}
