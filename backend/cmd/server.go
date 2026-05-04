@@ -51,6 +51,7 @@ func NewServer(db *database.SQLiteStore) *Server {
 
 	// Web (HTML)
 	mux.HandleFunc("GET /", handlers.ErrorHandlerAdapter(contentHandler.HandleHome))
+	mux.HandleFunc("GET /posts/{id}", handlers.ErrorHandlerAdapter(contentHandler.HandleShowPost))
 	mux.HandleFunc("GET /signup", handlers.ErrorHandlerAdapter(authHandler.HandleShowSignUp))
 	mux.HandleFunc("GET /login", handlers.ErrorHandlerAdapter(authHandler.HandleShowLogin))
 
