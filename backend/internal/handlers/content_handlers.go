@@ -22,6 +22,22 @@ type ContentHandler struct {
 	ReactionService ReactionServicer
 }
 
+// viewerUserID returns the logged-in user id from context or session cookie (for public GET routes).
+func (h *ContentHandler) viewerUserID(r *http.Request) int {
+	if id, ok := middleware.GetUserID(r.Context()); ok && id > 0 {
+		return id
+	}
+	cookie, err := r.Cookie("session_token")
+	if err != nil || cookie.Value == "" {
+		return 0
+	}
+	id, valid := h.SessionService.ValidateSession(cookie.Value)
+	if !valid || id <= 0 {
+		return 0
+	}
+	return id
+}
+
 func (h *ContentHandler) HandleHome(w http.ResponseWriter, r *http.Request) error {
 	// Parse query parameters for filtering
 	categoryIDStr := r.URL.Query().Get("category")
@@ -96,9 +112,19 @@ func (h *ContentHandler) HandleHome(w http.ResponseWriter, r *http.Request) erro
 
 	// Enrich posts with author information so the template can render user details.
 	postDTOs := make([]dto.Post, len(posts))
+	postIDs := make([]int, 0, len(posts))
 	for i, post := range posts {
 		author, _ := h.UserService.GetUserByID(post.UserID)
 		postDTOs[i] = dto.ToPostWithAuthor(&post, author)
+		postIDs = append(postIDs, post.ID)
+	}
+	if userID > 0 && len(postIDs) > 0 {
+		votes, err := h.ReactionService.GetUserPostVotesForPosts(userID, postIDs)
+		if err == nil {
+			for i := range postDTOs {
+				postDTOs[i].MyVote = votes[postDTOs[i].ID]
+			}
+		}
 	}
 
 	tmpl, err := template.ParseFiles("templates/index.html")
@@ -162,15 +188,30 @@ func (h *ContentHandler) HandleShowPost(w http.ResponseWriter, r *http.Request) 
 
 	author, _ := h.UserService.GetUserByID(post.UserID)
 	postDTO := dto.ToPostWithAuthor(post, author)
+	if userID > 0 {
+		if pv, err := h.ReactionService.GetUserPostVotesForPosts(userID, []int{postID}); err == nil {
+			postDTO.MyVote = pv[postID]
+		}
+	}
 
 	comments, err := h.CommentService.GetCommentsByPostID(postID)
 	if err != nil {
 		return err
 	}
 	commentDTOs := make([]dto.Comment, len(comments))
+	commentIDs := make([]int, 0, len(comments))
 	for i := range comments {
 		cAuthor, _ := h.UserService.GetUserByID(comments[i].UserID)
 		commentDTOs[i] = dto.ToCommentWithAuthor(&comments[i], cAuthor)
+		commentIDs = append(commentIDs, comments[i].ID)
+	}
+	if userID > 0 && len(commentIDs) > 0 {
+		cv, err := h.ReactionService.GetUserCommentVotesForComments(userID, commentIDs)
+		if err == nil {
+			for i := range commentDTOs {
+				commentDTOs[i].MyVote = cv[commentDTOs[i].ID]
+			}
+		}
 	}
 
 	tmpl, err := template.ParseFiles("templates/post.html")
@@ -201,9 +242,18 @@ func (h *ContentHandler) HandleGetPosts(w http.ResponseWriter, r *http.Request) 
 
 	// Enrich posts with author information
 	dtos := make([]dto.Post, len(posts))
+	postIDs := make([]int, 0, len(posts))
 	for i, post := range posts {
 		author, _ := h.UserService.GetUserByID(post.UserID)
 		dtos[i] = dto.ToPostWithAuthor(&post, author)
+		postIDs = append(postIDs, post.ID)
+	}
+	if vid := h.viewerUserID(r); vid > 0 && len(postIDs) > 0 {
+		if votes, err := h.ReactionService.GetUserPostVotesForPosts(vid, postIDs); err == nil {
+			for i := range dtos {
+				dtos[i].MyVote = votes[dtos[i].ID]
+			}
+		}
 	}
 
 	writeSuccess(w, http.StatusOK, "posts retrieved successfully", dtos)
@@ -254,7 +304,13 @@ func (h *ContentHandler) HandleGetPost(w http.ResponseWriter, r *http.Request) e
 	}
 
 	author, _ := h.UserService.GetUserByID(post.UserID)
-	writeSuccess(w, http.StatusOK, "post retrieved successfully", dto.ToPostWithAuthor(post, author))
+	out := dto.ToPostWithAuthor(post, author)
+	if vid := h.viewerUserID(r); vid > 0 {
+		if votes, err := h.ReactionService.GetUserPostVotesForPosts(vid, []int{postID}); err == nil {
+			out.MyVote = votes[postID]
+		}
+	}
+	writeSuccess(w, http.StatusOK, "post retrieved successfully", out)
 	return nil
 }
 
@@ -329,9 +385,18 @@ func (h *ContentHandler) HandleGetPostComments(w http.ResponseWriter, r *http.Re
 	}
 
 	out := make([]dto.Comment, len(comments))
+	commentIDs := make([]int, 0, len(comments))
 	for i := range comments {
 		author, _ := h.UserService.GetUserByID(comments[i].UserID)
 		out[i] = dto.ToCommentWithAuthor(&comments[i], author)
+		commentIDs = append(commentIDs, comments[i].ID)
+	}
+	if vid := h.viewerUserID(r); vid > 0 && len(commentIDs) > 0 {
+		if cv, err := h.ReactionService.GetUserCommentVotesForComments(vid, commentIDs); err == nil {
+			for i := range out {
+				out[i].MyVote = cv[out[i].ID]
+			}
+		}
 	}
 	writeSuccess(w, http.StatusOK, "comments retrieved successfully", out)
 	return nil
@@ -365,7 +430,10 @@ func (h *ContentHandler) HandleCreateComment(w http.ResponseWriter, r *http.Requ
 		return err
 	}
 
-	writeSuccess(w, http.StatusCreated, "comment created successfully", dto.ToComment(comment))
+	cAuthor, _ := h.UserService.GetUserByID(userID)
+	out := dto.ToCommentWithAuthor(comment, cAuthor)
+	out.MyVote = 0
+	writeSuccess(w, http.StatusCreated, "comment created successfully", out)
 	return nil
 }
 
@@ -446,7 +514,10 @@ func (h *ContentHandler) HandleReactToPost(w http.ResponseWriter, r *http.Reques
 		return err
 	}
 
-	writeSuccess(w, http.StatusOK, "post reaction recorded successfully", dto.ToPost(post))
+	pAuthor, _ := h.UserService.GetUserByID(post.UserID)
+	out := dto.ToPostWithAuthor(post, pAuthor)
+	out.MyVote = reactionRequestToMyVote(req.ReactionType)
+	writeSuccess(w, http.StatusOK, "post reaction recorded successfully", out)
 	return nil
 }
 
@@ -466,7 +537,10 @@ func (h *ContentHandler) HandleRemovePostReaction(w http.ResponseWriter, r *http
 		return err
 	}
 
-	writeSuccess(w, http.StatusOK, "post reaction removed successfully", dto.ToPost(post))
+	pAuthor, _ := h.UserService.GetUserByID(post.UserID)
+	out := dto.ToPostWithAuthor(post, pAuthor)
+	out.MyVote = 0
+	writeSuccess(w, http.StatusOK, "post reaction removed successfully", out)
 	return nil
 }
 
@@ -494,7 +568,10 @@ func (h *ContentHandler) HandleReactToComment(w http.ResponseWriter, r *http.Req
 		return err
 	}
 
-	writeSuccess(w, http.StatusOK, "comment reaction recorded successfully", dto.ToComment(comment))
+	cAuthor, _ := h.UserService.GetUserByID(comment.UserID)
+	out := dto.ToCommentWithAuthor(comment, cAuthor)
+	out.MyVote = reactionRequestToMyVote(req.ReactionType)
+	writeSuccess(w, http.StatusOK, "comment reaction recorded successfully", out)
 	return nil
 }
 
@@ -514,6 +591,9 @@ func (h *ContentHandler) HandleRemoveCommentReaction(w http.ResponseWriter, r *h
 		return err
 	}
 
-	writeSuccess(w, http.StatusOK, "comment reaction removed successfully", dto.ToComment(comment))
+	cAuthor, _ := h.UserService.GetUserByID(comment.UserID)
+	out := dto.ToCommentWithAuthor(comment, cAuthor)
+	out.MyVote = 0
+	writeSuccess(w, http.StatusOK, "comment reaction removed successfully", out)
 	return nil
 }

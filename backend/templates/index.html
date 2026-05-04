@@ -95,43 +95,68 @@
         <div class="posts">
           {{if .Posts}} {{range .Posts}}
 
-          <a href="/posts/{{.ID}}">
-          <article class="post modern-post">
-            <div class="post-top">
-              <div class="post-user">
-                <div class="avatar avatar-circle">{{printf "%.2s" .Author.Username}}</div>
-                <div>
-                  <div class="username">{{.Author.Username}}</div>
-                  <div class="date">{{.CreatedAt}}</div>
+          <article class="post modern-post" data-post-id="{{.ID}}" data-my-vote="{{.MyVote}}">
+            <a href="/posts/{{.ID}}" class="post-card-body-link">
+              <div class="post-top">
+                <div class="post-user">
+                  <div class="avatar avatar-circle">{{printf "%.2s" .Author.Username}}</div>
+                  <div>
+                    <div class="username">{{.Author.Username}}</div>
+                    <div class="date">{{.CreatedAt}}</div>
+                  </div>
                 </div>
+
+                {{if .Categories}}
+                <span class="tag">{{(index .Categories 0).Name}}</span>
+                {{end}}
               </div>
 
-              {{if .Categories}}
-              <span class="tag">{{index .Categories 0}}</span>
-              {{end}}
-            </div>
+              <span class="post-content">
+                {{if .Title}}
+                <h3 class="post-title">{{.Title}}</h3>
+                {{end}}
 
-            <span class="post-content">
-            {{if .Title}}
-            <h3 class="post-title">{{.Title}}</h3>
-            {{end}}
+                <p class="post-text">{{.Content}}</p>
 
-            <p class="post-text">{{.Content}}</p>
-
-            {{if .ImagePath}}
-            <img src="/{{.ImagePath}}" />
-            {{end}}
-            </span>
+                {{if .ImagePath}}
+                <img src="/{{.ImagePath}}" alt="" />
+                {{end}}
+              </span>
+            </a>
 
             <div class="post-actions">
               <div class="votes">
+                {{if $.User}}
+                <button
+                  type="button"
+                  class="vote up{{if eq .MyVote 1}} is-active{{end}}"
+                  data-post-id="{{.ID}}"
+                  data-post-reaction="like"
+                  aria-label="Like post"
+                >
+                  <wa-icon name="thumbs-up"></wa-icon>
+                  <span class="post-like-count">{{.Likes}}</span>
+                </button>
+                <button
+                  type="button"
+                  class="vote down{{if eq .MyVote -1}} is-active{{end}}"
+                  data-post-id="{{.ID}}"
+                  data-post-reaction="dislike"
+                  aria-label="Dislike post"
+                >
+                  <wa-icon name="thumbs-down"></wa-icon>
+                  <span class="post-dislike-count">{{.Dislikes}}</span>
+                </button>
+                {{else}}
                 <span class="vote up"><wa-icon name="thumbs-up"></wa-icon> {{.Likes}}</span>
                 <span class="vote down"><wa-icon name="thumbs-down"></wa-icon> {{.Dislikes}}</span>
-                </div>
-                <span class="comments"><wa-icon name="comment"></wa-icon> {{.CommentCount}}</span>
+                {{end}}
+              </div>
+              <a href="/posts/{{.ID}}" class="comments"
+                ><wa-icon name="comment"></wa-icon> {{.CommentCount}}</a
+              >
             </div>
           </article>
-        </a>
 
           {{end}} {{else}}
           <div class="no-post">
@@ -214,6 +239,61 @@
             minute: '2-digit'
           });
         });
+
+      {{if .User}}
+      function syncPostVoteUI(article, myVote) {
+        article.dataset.myVote = String(myVote);
+        article.querySelectorAll("[data-post-reaction]").forEach((b) => {
+          const want = b.getAttribute("data-post-reaction") === "like" ? 1 : -1;
+          b.classList.toggle("is-active", myVote === want);
+        });
+      }
+
+      document.querySelectorAll("[data-post-reaction]").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const article = btn.closest(".post.modern-post");
+          if (!article) return;
+          const current = parseInt(article.dataset.myVote || "0", 10);
+          const reactionType = btn.getAttribute("data-post-reaction");
+          const want = reactionType === "like" ? 1 : -1;
+          const remove = current === want;
+          const url = `/api/posts/${postId}/reaction`;
+          const init = {
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+          };
+          try {
+            const response = remove
+              ? await fetch(url, { ...init, method: "DELETE" })
+              : await fetch(url, {
+                  ...init,
+                  method: "PUT",
+                  body: JSON.stringify({ reaction_type: reactionType }),
+                });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) return;
+            const post = data.data;
+            if (post) {
+              const lc = article.querySelector(".post-like-count");
+              const dc = article.querySelector(".post-dislike-count");
+              if (lc) lc.textContent = post.likes ?? post.Likes ?? 0;
+              if (dc) dc.textContent = post.dislikes ?? post.Dislikes ?? 0;
+              const mv =
+                post.my_vote !== undefined && post.my_vote !== null
+                  ? post.my_vote
+                  : post.MyVote;
+              if (mv !== undefined && mv !== null) {
+                syncPostVoteUI(article, mv);
+              } else {
+                syncPostVoteUI(article, remove ? 0 : want);
+              }
+            }
+          } catch (_) {}
+        });
+      });
+      {{end}}
     </script>
   </body>
 </html>

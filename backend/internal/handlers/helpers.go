@@ -75,6 +75,18 @@ func statusCodeFromServiceError(err error) int {
 	return status
 }
 
+// reactionRequestToMyVote maps API reaction_type strings to stored vote values (1 / -1 / 0).
+func reactionRequestToMyVote(reactionType string) int {
+	switch reactionType {
+	case "upvote", "like", "up":
+		return 1
+	case "downvote", "dislike", "down":
+		return -1
+	default:
+		return 0
+	}
+}
+
 // getURLParamInt safely retrieves an integer URL parameter and returns a validation error if missing or invalid.
 func getURLParamInt(r *http.Request, param string) (int, error) {
 	valStr := r.PathValue(param)

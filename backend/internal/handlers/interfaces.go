@@ -52,4 +52,6 @@ type ReactionServicer interface {
 	RemovePostReaction(userID, postID int) (*models.Post, error)
 	ReactToComment(userID, postID, commentID int, reactionType string) (*models.Comment, error)
 	RemoveCommentReaction(userID, commentID int) (*models.Comment, error)
+	GetUserPostVotesForPosts(userID int, postIDs []int) (map[int]int, error)
+	GetUserCommentVotesForComments(userID int, commentIDs []int) (map[int]int, error)
 }

@@ -1,0 +1,4 @@
+forum.db
+*.db
+.git
+.gitignore

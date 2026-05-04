@@ -264,6 +264,23 @@ body {
   color: white;
 }
 
+.vote.up.is-active {
+  box-shadow: 0 0 0 2px #166534;
+}
+
+.vote.down.is-active {
+  box-shadow: 0 0 0 2px #9a3412;
+}
+
+.post-card-body-link {
+  display: block;
+  color: inherit;
+}
+
+.post-card-body-link:hover .post-title {
+  text-decoration: underline;
+}
+
 /* COMMENTS */
 .comments {
   background: #8b5cf6;

@@ -18,7 +18,11 @@
       </header>
 
       <main class="container">
-        <article class="post modern-post modern-post--single">
+        <article
+          class="post modern-post modern-post--single"
+          data-post-id="{{.Post.ID}}"
+          data-my-vote="{{.Post.MyVote}}"
+        >
           <div class="post-top">
             <div class="post-user">
               <div class="avatar avatar-circle">{{printf "%.2s" .Post.Author.Username}}</div>
@@ -56,21 +60,21 @@
               {{if .User}}
               <button
                 type="button"
-                class="vote up"
+                class="vote up{{if eq .Post.MyVote 1}} is-active{{end}}"
                 data-post-reaction="like"
                 aria-label="Like post"
               >
                 <wa-icon name="thumbs-up"></wa-icon>
-                <span id="postLikes">{{.Post.Likes}}</span>
+                <span class="post-likes-count">{{.Post.Likes}}</span>
               </button>
               <button
                 type="button"
-                class="vote down"
+                class="vote down{{if eq .Post.MyVote -1}} is-active{{end}}"
                 data-post-reaction="dislike"
                 aria-label="Dislike post"
               >
                 <wa-icon name="thumbs-down"></wa-icon>
-                <span id="postDislikes">{{.Post.Dislikes}}</span>
+                <span class="post-dislikes-count">{{.Post.Dislikes}}</span>
               </button>
               {{else}}
               <span class="vote up" aria-hidden="true">
@@ -113,7 +117,7 @@
             {{if .Comments}}
             <div class="comment-thread">
               {{range .Comments}}
-              <div class="comment-list-item">
+              <div class="comment-list-item" data-comment-id="{{.ID}}" data-my-vote="{{.MyVote}}">
                 <div class="post-top comment-post-top">
                   <div class="post-user">
                     <div class="avatar avatar-circle avatar-circle--sm">
@@ -132,7 +136,7 @@
                   {{if $.User}}
                   <button
                     type="button"
-                    class="vote up"
+                    class="vote up{{if eq .MyVote 1}} is-active{{end}}"
                     data-comment-id="{{.ID}}"
                     data-comment-reaction="like"
                     aria-label="Like comment"
@@ -142,7 +146,7 @@
                   </button>
                   <button
                     type="button"
-                    class="vote down"
+                    class="vote down{{if eq .MyVote -1}} is-active{{end}}"
                     data-comment-id="{{.ID}}"
                     data-comment-reaction="dislike"
                     aria-label="Dislike comment"
@@ -192,19 +196,47 @@
       const postId = {{.Post.ID}};
 
       {{if .User}}
+      function syncPostVoteUI(article, myVote) {
+        article.dataset.myVote = String(myVote);
+        article.querySelectorAll("[data-post-reaction]").forEach((b) => {
+          const want = b.getAttribute("data-post-reaction") === "like" ? 1 : -1;
+          b.classList.toggle("is-active", myVote === want);
+        });
+      }
+
+      function syncCommentVoteUI(row, myVote) {
+        row.dataset.myVote = String(myVote);
+        row.querySelectorAll("[data-comment-reaction]").forEach((b) => {
+          const want = b.getAttribute("data-comment-reaction") === "like" ? 1 : -1;
+          b.classList.toggle("is-active", myVote === want);
+        });
+      }
+
+      const postArticle = document.querySelector("article.modern-post--single");
+
       document.querySelectorAll("[data-post-reaction]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const reactionType = btn.getAttribute("data-post-reaction");
           const msg = document.getElementById("reactionMessage");
           msg.textContent = "";
           msg.className = "message post-reaction-message";
+          if (!postArticle) return;
+          const current = parseInt(postArticle.dataset.myVote || "0", 10);
+          const want = reactionType === "like" ? 1 : -1;
+          const remove = current === want;
+          const url = `/api/posts/${postId}/reaction`;
+          const init = {
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+          };
           try {
-            const response = await fetch(`/api/posts/${postId}/reaction`, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              credentials: "include",
-              body: JSON.stringify({ reaction_type: reactionType }),
-            });
+            const response = remove
+              ? await fetch(url, { ...init, method: "DELETE" })
+              : await fetch(url, {
+                  ...init,
+                  method: "PUT",
+                  body: JSON.stringify({ reaction_type: reactionType }),
+                });
             const data = await response.json().catch(() => ({}));
             if (!response.ok) {
               msg.textContent = data.message || "Could not save reaction.";
@@ -213,12 +245,21 @@
             }
             const post = data.data;
             if (post) {
-              const likeEl = document.getElementById("postLikes");
-              const dislikeEl = document.getElementById("postDislikes");
+              const likeEl = postArticle.querySelector(".post-likes-count");
+              const dislikeEl = postArticle.querySelector(".post-dislikes-count");
               if (likeEl) likeEl.textContent = post.likes ?? post.Likes ?? 0;
               if (dislikeEl) dislikeEl.textContent = post.dislikes ?? post.Dislikes ?? 0;
+              const mv =
+                post.my_vote !== undefined && post.my_vote !== null
+                  ? post.my_vote
+                  : post.MyVote;
+              if (mv !== undefined && mv !== null) {
+                syncPostVoteUI(postArticle, mv);
+              } else {
+                syncPostVoteUI(postArticle, remove ? 0 : want);
+              }
             }
-            msg.textContent = "Saved.";
+            msg.textContent = remove ? "Reaction removed." : "Saved.";
             msg.classList.add("success");
           } catch (e) {
             msg.textContent = e.message || "Network error";
@@ -236,13 +277,24 @@
             msg.textContent = "";
             msg.className = "message comment-reaction-message";
           }
+          const row = btn.closest(".comment-list-item");
+          if (!row) return;
+          const current = parseInt(row.dataset.myVote || "0", 10);
+          const want = reactionType === "like" ? 1 : -1;
+          const remove = current === want;
+          const url = `/api/comments/${cid}/reaction`;
+          const init = {
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+          };
           try {
-            const response = await fetch(`/api/comments/${cid}/reaction`, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              credentials: "include",
-              body: JSON.stringify({ reaction_type: reactionType }),
-            });
+            const response = remove
+              ? await fetch(url, { ...init, method: "DELETE" })
+              : await fetch(url, {
+                  ...init,
+                  method: "PUT",
+                  body: JSON.stringify({ reaction_type: reactionType }),
+                });
             const data = await response.json().catch(() => ({}));
             if (!response.ok) {
               if (msg) {
@@ -252,15 +304,23 @@
               return;
             }
             const c = data.data;
-            const row = btn.closest(".comment-list-item");
-            if (c && row) {
+            if (c) {
               const likeEl = row.querySelector(".comment-likes-count");
               const dislikeEl = row.querySelector(".comment-dislikes-count");
               if (likeEl) likeEl.textContent = c.likes ?? c.Likes ?? 0;
               if (dislikeEl) dislikeEl.textContent = c.dislikes ?? c.Dislikes ?? 0;
+              const mv =
+                c.my_vote !== undefined && c.my_vote !== null
+                  ? c.my_vote
+                  : c.MyVote;
+              if (mv !== undefined && mv !== null) {
+                syncCommentVoteUI(row, mv);
+              } else {
+                syncCommentVoteUI(row, remove ? 0 : want);
+              }
             }
             if (msg) {
-              msg.textContent = "Comment reaction saved.";
+              msg.textContent = remove ? "Reaction removed." : "Comment reaction saved.";
               msg.classList.add("success");
             }
           } catch (e) {

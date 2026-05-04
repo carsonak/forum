@@ -26,6 +26,7 @@ type Comment struct {
 	Content   string     `json:"content"`
 	Likes     int        `json:"likes"`
 	Dislikes  int        `json:"dislikes"`
+	MyVote    int        `json:"my_vote"` // 1 like, -1 dislike, 0 none (viewer-specific)
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`
 }
@@ -42,6 +43,7 @@ type Post struct {
 	Likes        int        `json:"likes"`
 	Dislikes     int        `json:"dislikes"`
 	CommentCount int        `json:"comment_count"`
+	MyVote       int        `json:"my_vote"` // 1 like, -1 dislike, 0 none (viewer-specific)
 	CreatedAt    time.Time  `json:"created_at"`
 	UpdatedAt    time.Time  `json:"updated_at"`
 }

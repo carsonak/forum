@@ -78,6 +78,72 @@ func (db *SQLiteStore) GetUserCommentVote(userID, commentID int) (voteType int, 
 	return
 }
 
+// GetUserPostVotesForPosts returns the current user's vote_type (1 / -1) per post_id for the given posts.
+func (db *SQLiteStore) GetUserPostVotesForPosts(userID int, postIDs []int) (map[int]int, error) {
+	if userID <= 0 || len(postIDs) == 0 {
+		return map[int]int{}, nil
+	}
+	placeholders := make([]string, len(postIDs))
+	args := make([]any, 0, len(postIDs)+1)
+	args = append(args, userID)
+	for i, id := range postIDs {
+		placeholders[i] = "?"
+		args = append(args, id)
+	}
+	query := fmt.Sprintf(
+		`SELECT post_id, vote_type FROM post_votes WHERE user_id = ? AND post_id IN (%s)`,
+		strings.Join(placeholders, ","),
+	)
+	rows, err := db.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := make(map[int]int)
+	for rows.Next() {
+		var pid, vt int
+		if err := rows.Scan(&pid, &vt); err != nil {
+			return nil, err
+		}
+		out[pid] = vt
+	}
+	return out, rows.Err()
+}
+
+// GetUserCommentVotesForComments returns the current user's vote_type per comment_id.
+func (db *SQLiteStore) GetUserCommentVotesForComments(userID int, commentIDs []int) (map[int]int, error) {
+	if userID <= 0 || len(commentIDs) == 0 {
+		return map[int]int{}, nil
+	}
+	placeholders := make([]string, len(commentIDs))
+	args := make([]any, 0, len(commentIDs)+1)
+	args = append(args, userID)
+	for i, id := range commentIDs {
+		placeholders[i] = "?"
+		args = append(args, id)
+	}
+	query := fmt.Sprintf(
+		`SELECT comment_id, vote_type FROM comment_votes WHERE user_id = ? AND comment_id IN (%s)`,
+		strings.Join(placeholders, ","),
+	)
+	rows, err := db.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := make(map[int]int)
+	for rows.Next() {
+		var cid, vt int
+		if err := rows.Scan(&cid, &vt); err != nil {
+			return nil, err
+		}
+		out[cid] = vt
+	}
+	return out, rows.Err()
+}
+
 // GetPostsStats returns likes, dislikes, and comment counts for multiple posts in one query.
 func (db *SQLiteStore) GetPostsStats(postIDs []int) (map[int]models.PostStats, error) {
 	if len(postIDs) == 0 {

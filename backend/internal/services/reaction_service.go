@@ -8,6 +8,8 @@ type ReactionStorer interface {
 
 	GetUserPostVote(userID, postID int) (int, error)
 	GetUserCommentVote(userID, commentID int) (int, error)
+	GetUserPostVotesForPosts(userID int, postIDs []int) (map[int]int, error)
+	GetUserCommentVotesForComments(userID int, commentIDs []int) (map[int]int, error)
 
 	GetPostByID(postID int) (*models.Post, error)
 	GetCommentByID(commentID int) (*models.Comment, error)
@@ -119,6 +121,22 @@ func (s *ReactionService) ReactToComment(userID, postID, commentID int, reaction
 		return nil, NewNotFoundError("comment not found")
 	}
 	return comment, nil
+}
+
+// GetUserPostVotesForPosts returns vote_type (1 / -1) per post for this user.
+func (s *ReactionService) GetUserPostVotesForPosts(userID int, postIDs []int) (map[int]int, error) {
+	if userID <= 0 {
+		return map[int]int{}, nil
+	}
+	return s.Db.GetUserPostVotesForPosts(userID, postIDs)
+}
+
+// GetUserCommentVotesForComments returns vote_type per comment for this user.
+func (s *ReactionService) GetUserCommentVotesForComments(userID int, commentIDs []int) (map[int]int, error) {
+	if userID <= 0 {
+		return map[int]int{}, nil
+	}
+	return s.Db.GetUserCommentVotesForComments(userID, commentIDs)
 }
 
 func (s *ReactionService) RemoveCommentReaction(userID, commentID int) (*models.Comment, error) {
