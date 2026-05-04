@@ -101,3 +101,11 @@ CREATE INDEX idx_comment_votes_comment_id ON comment_votes(comment_id);
 CREATE INDEX idx_comment_votes_user_id ON comment_votes(user_id);
 CREATE INDEX idx_sessions_user_id ON sessions(user_id);
 CREATE INDEX idx_sessions_expires_at ON sessions(expires_at);
+
+-- Seed default categories
+INSERT OR IGNORE INTO categories (id, name) VALUES 
+  (1, 'General'),
+  (2, 'News'),
+  (3, 'Help'),
+  (4, 'Off-Topic'),
+  (5, 'Announcements');

@@ -14,7 +14,7 @@ func (db *SQLiteStore) VoteOnPost(userID, postID, voteType int) error {
 	if voteType == 0 {
 		// Remove vote
 		query := `DELETE FROM post_votes WHERE user_id = ? AND post_id = ?`
-		_, err := db.DB.Exec(query, userID, postID)
+		_, err := db.Exec(query, userID, postID)
 		return err
 	}
 
@@ -24,7 +24,7 @@ func (db *SQLiteStore) VoteOnPost(userID, postID, voteType int) error {
         VALUES (?, ?, ?)
         ON CONFLICT(user_id, post_id) DO UPDATE SET vote_type = ?
     `
-	_, err := db.DB.Exec(query, userID, postID, voteType, voteType)
+	_, err := db.Exec(query, userID, postID, voteType, voteType)
 	return err
 }
 
@@ -32,7 +32,7 @@ func (db *SQLiteStore) VoteOnPost(userID, postID, voteType int) error {
 func (db *SQLiteStore) VoteOnComment(userID, commentID, voteType int) error {
 	if voteType == 0 {
 		query := `DELETE FROM comment_votes WHERE user_id = ? AND comment_id = ?`
-		_, err := db.DB.Exec(query, userID, commentID)
+		_, err := db.Exec(query, userID, commentID)
 		return err
 	}
 
@@ -41,7 +41,7 @@ func (db *SQLiteStore) VoteOnComment(userID, commentID, voteType int) error {
         VALUES (?, ?, ?)
         ON CONFLICT(user_id, comment_id) DO UPDATE SET vote_type = ?
     `
-	_, err := db.DB.Exec(query, userID, commentID, voteType, voteType)
+	_, err := db.Exec(query, userID, commentID, voteType, voteType)
 	return err
 }
 
@@ -54,14 +54,14 @@ func (db *SQLiteStore) GetPostVoteCount(postID int) (likes, dislikes int, err er
         FROM post_votes
         WHERE post_id = ?
     `
-	err = db.DB.QueryRow(query, postID).Scan(&likes, &dislikes)
+	err = db.QueryRow(query, postID).Scan(&likes, &dislikes)
 	return
 }
 
 // GetUserPostVote returns the vote type for a user on a post
 func (db *SQLiteStore) GetUserPostVote(userID, postID int) (voteType int, err error) {
 	query := `SELECT vote_type FROM post_votes WHERE user_id = ? AND post_id = ?`
-	err = db.DB.QueryRow(query, userID, postID).Scan(&voteType)
+	err = db.QueryRow(query, userID, postID).Scan(&voteType)
 	if err == sql.ErrNoRows {
 		return 0, nil // No vote found
 	}
@@ -71,7 +71,7 @@ func (db *SQLiteStore) GetUserPostVote(userID, postID int) (voteType int, err er
 // GetUserCommentVote returns the vote type for a user on a comment
 func (db *SQLiteStore) GetUserCommentVote(userID, commentID int) (voteType int, err error) {
 	query := `SELECT vote_type FROM comment_votes WHERE user_id = ? AND comment_id = ?`
-	err = db.DB.QueryRow(query, userID, commentID).Scan(&voteType)
+	err = db.QueryRow(query, userID, commentID).Scan(&voteType)
 	if err == sql.ErrNoRows {
 		return 0, nil
 	}
@@ -103,7 +103,7 @@ func (db *SQLiteStore) GetPostsStats(postIDs []int) (map[int]models.PostStats, e
         GROUP BY p.id
     `, strings.Join(placeholders, ", "))
 
-	rows, err := db.DB.Query(query, args...)
+	rows, err := db.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -143,7 +143,7 @@ func (db *SQLiteStore) GetCommentsStats(commentIDs []int) (map[int]models.Commen
         GROUP BY comment_id
     `, strings.Join(placeholders, ", "))
 
-	rows, err := db.DB.Query(query, args...)
+	rows, err := db.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}

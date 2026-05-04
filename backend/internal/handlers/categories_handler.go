@@ -21,7 +21,7 @@ func (h *CategoryHandler) HandleGetCategories(w http.ResponseWriter, r *http.Req
 }
 
 func (h *CategoryHandler) HandleGetCategoryPosts(w http.ResponseWriter, r *http.Request) error {
-	categoryID, err := getURLParamInt(r, "category_id")
+	categoryID, err := getURLParamInt(r, "id")
 	if err != nil {
 		return err
 	}

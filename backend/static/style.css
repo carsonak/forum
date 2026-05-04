@@ -1,0 +1,662 @@
+/* ================= VARIABLES ================= */
+:root {
+  --primary: #3b82f6;
+  --primary-dark: #2563eb;
+  --primary-light: #dbeafe;
+  --danger: #ef4444;
+  --success: #22c55e;
+
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-700: #374151;
+  --gray-900: #111827;
+}
+
+/* ================= RESET ================= */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ================= BASE ================= */
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ================= LAYOUT ================= */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* ================= MODERN HOME PAGE (FIXED) ================= */
+
+/* PAGE BACKGROUND */
+body {
+  background: #f3f4f6;
+}
+
+/* CONTAINER WIDTH (matches design tighter layout) */
+
+/* NAVBAR RESET + STYLE */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+
+  background: transparent !important;
+  box-shadow: none !important;
+  margin-bottom: 1.5rem;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* LOGO */
+.logo {
+  font-weight: 600;
+  color: #111;
+}
+
+/* CREATE BUTTON */
+.create-btn {
+  background: #f97316;
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* USER BADGE */
+.user-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #d1d5db;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: #555;
+}
+
+/* FILTER */
+.filters-modern {
+  margin: 1rem 0 2rem;
+}
+
+.filter-pill {
+  background: #6b7280;
+  color: #fff;
+  border: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  margin-right: 0.5rem;
+  transition: background-color 0.2s ease;
+}
+
+.filter-pill:hover {
+  background: #4b5563;
+}
+
+.filter-pill.active {
+  background: #3b82f6;
+  font-weight: 600;
+}
+
+/* POSTS WRAPPER */
+.posts {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8rem;
+}
+
+/* 🚨 HARD RESET OLD POST STYLE */
+.post {
+  all: unset;
+  display: block;
+}
+
+/* CARD */
+.modern-post {
+  background: #e5e7eb;
+  border-radius: 14px;
+  padding: 1.6rem;
+  transition: 0.2s;
+}
+
+/* HOVER (subtle lift like design) */
+.modern-post:hover {
+  transform: translateY(-2px);
+}
+
+/* TOP */
+.post-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.8rem;
+}
+
+/* USER */
+.post-user {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.avatar-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #38bdf8;
+  color: white;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.post-content {
+  margin: 0 3rem;
+}
+
+.username {
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+.post-date {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* TAG */
+.tags {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.tag {
+  background: #f97316;
+  color: white;
+  font-size: 0.7rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+/* TITLE */
+.post-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+/* TEXT */
+.post-text {
+  font-size: 0.9rem;
+  color: #4b5563;
+  line-height: 1.45;
+}
+
+/* ACTIONS */
+.post-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.left-actions {
+  display: flex;
+  gap: 0.8rem;
+}
+
+/* VOTES (circle style like design) */
+.votes {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.vote {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.vote.up {
+  background: #22c55e;
+  color: white;
+}
+
+.vote.down {
+  background: #f97316;
+  color: white;
+}
+
+/* COMMENTS */
+.comments {
+  background: #8b5cf6;
+  color: white;
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.no-post {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.no-posts {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.no-posts-description {
+
+  font-size: 1rem;
+  color: #6b7280;
+}
+
+.no-posts-description a {
+  color: #f97316;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+/* MODAL BASE (hidden by default) */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+/* When opened */
+.modal.open {
+  display: flex;
+}
+
+/* Modal box */
+.modal-content {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 500px;
+}
+
+/* ================= AUTH PAGE (MODERN UI) ================= */
+
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #f3f4f6;
+}
+
+.auth-wrapper {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+
+.auth-logo {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
+  color: #111;
+}
+
+.auth-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-form input {
+  padding: 1rem;
+  border-radius: 10px;
+  border: none;
+  background: #e5e7eb;
+  font-size: 1rem;
+}
+
+.auth-form input:focus {
+  outline: none;
+  background: #d1d5db;
+}
+
+.auth-switch {
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.auth-switch a {
+  color: #f97316;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.auth-btn {
+  margin-top: 1rem;
+  padding: 0.9rem;
+  border-radius: 10px;
+  border: none;
+  background: #000;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.auth-btn:hover {
+  opacity: 0.9;
+}
+
+/* MODAL */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.open {
+  display: flex;
+}
+
+.modal-content {
+  background: #f5f5f5;
+  padding: 40px;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 500px;
+}
+
+/* HEADER */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.modal-close {
+  border: none;
+  background: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* FORM */
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  font-size: 14px;
+  color: #555;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  background: #e0e0e0;
+}
+
+textarea {
+  min-height: 120px;
+  resize: none;
+}
+
+/* CATEGORIES */
+.categories-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.category-checkbox {
+  background: #e0e0e0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* BUTTONS */
+.form-actions {
+  margin-top: 25px;
+  display: flex;
+  gap: 10px;
+}
+
+.form-actions button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.form-actions button[type="submit"] {
+  background: black;
+  color: white;
+}
+
+.form-actions button[type="button"] {
+  background: #d6d6d6;
+}
+
+/* ================= SINGLE POST PAGE (matches index .modern-post) ================= */
+
+.back-to-posts {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #4b5563;
+}
+
+.back-to-posts:hover {
+  color: #111;
+}
+
+.modern-post--single .post-content {
+  margin: 0;
+  display: block;
+}
+
+.modern-post--single .post-title {
+  font-size: 1.35rem;
+  margin-top: 0.25rem;
+}
+
+.modern-post--single .post-text {
+  white-space: pre-wrap;
+}
+
+.post-author-email {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-top: 0.1rem;
+}
+
+button.vote {
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.post-reaction-message {
+  margin-top: 0.75rem;
+}
+
+.post-page-comments {
+  margin-top: 1.8rem;
+}
+
+.comments-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 0.75rem;
+}
+
+.modern-post--comments {
+  padding-top: 1.25rem;
+}
+
+.comment-form-block {
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #d1d5db;
+}
+
+.comment-form-block .form-group {
+  margin-bottom: 12px;
+}
+
+.comment-submit-btn {
+  padding: 0.65rem 1.2rem;
+  border-radius: 10px;
+  border: none;
+  background: #000;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.comment-submit-btn:hover {
+  opacity: 0.92;
+}
+
+.comment-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.comment-list-item {
+  padding: 1.1rem 0;
+  border-top: 1px solid #d1d5db;
+}
+
+.comment-list-item:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.comment-post-top {
+  margin-bottom: 0.45rem !important;
+}
+
+.avatar-circle--sm {
+  width: 36px;
+  height: 36px;
+  font-size: 0.8rem;
+}
+
+.username--sm {
+  font-size: 1rem;
+}
+
+.date--sm {
+  font-size: 0.72rem;
+  color: #6b7280;
+}
+
+.comment-body {
+  margin-bottom: 0.6rem;
+}
+
+.votes--sm {
+  gap: 0.5rem;
+}
+
+.votes--sm .vote {
+  padding: 0.35rem 0.55rem;
+  font-size: 0.8rem;
+  cursor: default;
+}
+
+.votes--sm button.vote {
+  cursor: pointer;
+}
+
+.comment-reaction-message {
+  margin-top: 0.75rem;
+  min-height: 0;
+}
+
+.no-comments-block {
+  padding: 0.5rem 0 0.25rem;
+}
+
+.no-comments-block a {
+  color: #f97316;
+  font-weight: 500;
+}

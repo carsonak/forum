@@ -43,7 +43,6 @@ func (db *SQLiteStore) GetPostsByCategory(categoryID int) ([]models.Post, error)
 	defer rows.Close()
 
 	var posts []models.Post
-	var postIDs []int
 	for rows.Next() {
 		var post models.Post
 		err := rows.Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.ImagePath,
@@ -52,30 +51,12 @@ func (db *SQLiteStore) GetPostsByCategory(categoryID int) ([]models.Post, error)
 			return nil, err
 		}
 		posts = append(posts, post)
-		postIDs = append(postIDs, post.ID)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 
-	if len(postIDs) > 0 {
-		// Bulk fetch categories
-		categoriesMap, err := db.getPostsCategoriesBulk(postIDs)
-		if err == nil {
-			for i := range posts {
-				posts[i].Categories = categoriesMap[posts[i].ID]
-			}
-		}
-
-		// Bulk fetch stats
-		statsMap, err := db.GetPostsStats(postIDs)
-		if err == nil {
-			for i := range posts {
-				if stats, ok := statsMap[posts[i].ID]; ok {
-					posts[i].Likes = stats.Likes
-					posts[i].Dislikes = stats.Dislikes
-					posts[i].CommentCount = stats.CommentCount
-				}
-			}
-		}
-	}
+	db.attachPostCategoriesAndStats(posts)
 
 	return posts, nil
 }

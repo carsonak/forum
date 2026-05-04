@@ -1,0 +1,88 @@
+{{define "login"}}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Forum</title>
+    <link rel="stylesheet" href="static/style.css" />
+  </head>
+
+  <body>
+    <!-- AUTH CONTAINER -->
+    <div class="auth-page">
+      <div class="auth-wrapper">
+        <div class="auth-logo">Forum</div>
+
+        <h1 class="auth-title">Welcome back User</h1>
+
+        <form id="loginForm" class="auth-form">
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="email@example.com"
+            required
+          />
+
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Password"
+            required
+          />
+
+          <p class="auth-switch">
+            Don’t have an account? <a href="/signup">SignUp</a>
+          </p>
+
+          <button type="submit" class="auth-btn">Sign In</button>
+
+          <div id="message"></div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
+          const messageDiv = document.getElementById("message");
+
+          try {
+            const response = await fetch("/api/auth/login", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                email,
+                password,
+              }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              messageDiv.innerHTML = `<div class="error">${data.message || "Login failed"}</div>`;
+              return;
+            }
+
+            messageDiv.innerHTML =
+              '<div class="success">Login successful! Redirecting...</div>';
+            setTimeout(() => {
+              window.location.href = "/";
+            }, 1500);
+          } catch (error) {
+            messageDiv.innerHTML = `<div class="error">An error occurred: ${error.message}</div>`;
+          }
+        });
+    </script>
+  </body>
+</html>
+{{end}}

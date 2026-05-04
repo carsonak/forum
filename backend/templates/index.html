@@ -1,0 +1,220 @@
+{{define "index"}}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forum</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@3.6.0/styles/themes/default.css">
+  </head>
+
+  <body>
+    <div class="page">
+      <!-- NAVBAR -->
+      <header class="navbar container">
+        <div class="logo">Forum</div>
+
+        <div class="nav-actions">
+          {{if .User}}
+          <button class="create-btn" onclick="openCreatePostModal()">
+            Create Post
+          </button>
+          <div class="user-badge">{{printf "%.2s" .User.Username}}</div>
+          {{else}}
+          <a href="/signup"><button class="auth-btn">Get started</button></a>
+          {{end}}
+        </div>
+      </header>
+
+      <!-- CONTENT -->
+      <main class="container">
+        <!-- FILTER -->
+        <div class="filters-modern">
+          <a href="/" class="filter-pill {{if and (eq .SelectedCategoryID 0) (or (eq .CurrentFilter "") (eq .CurrentFilter "all"))}}active{{end}}">All</a>
+          <a href="/?filter=myposts" class="filter-pill {{if eq .CurrentFilter "myposts"}}active{{end}}">My Posts</a>
+          <a href="/?filter=liked" class="filter-pill {{if eq .CurrentFilter "liked"}}active{{end}}">Liked</a>
+          {{range .Categories}}
+          <a href="/?category={{.ID}}" class="filter-pill {{if eq $.SelectedCategoryID .ID}}active{{end}}">{{.Name}}</a>
+          {{end}}
+        </div>
+
+        <!-- CREATE POST MODAL -->
+        {{if .User}}
+        <div id="createPostModal" class="modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2>Create a New Post</h2>
+              <button class="modal-close" onclick="closeCreatePostModal()">
+                <wa-icon name="x"></wa-icon>
+              </button>
+            </div>
+
+            <form id="createPostForm" method="POST" action="/api/posts">
+              <div id="createPostMessage" class="message"></div>
+
+              <div class="form-group">
+                <label>Title</label>
+                <input type="text" name="title" required />
+              </div>
+
+              <div class="form-group">
+                <label>Content</label>
+                <textarea name="content" required></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Image URL (optional)</label>
+                <input type="text" name="imagePath" />
+              </div>
+
+              <div class="form-group">
+                <label>Categories</label>
+                <div class="categories-grid">
+                  {{range .Categories}}
+                  <label class="category-checkbox">
+                    <input type="checkbox" name="categories" value="{{.ID}}" />
+                    {{.Name}}
+                  </label>
+                  {{end}}
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit">Publish</button>
+                <button type="button" onclick="closeCreatePostModal()">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+        {{end}}
+
+        <!-- POSTS -->
+        <div class="posts">
+          {{if .Posts}} {{range .Posts}}
+
+          <a href="/posts/{{.ID}}">
+          <article class="post modern-post">
+            <div class="post-top">
+              <div class="post-user">
+                <div class="avatar avatar-circle">{{printf "%.2s" .Author.Username}}</div>
+                <div>
+                  <div class="username">{{.Author.Username}}</div>
+                  <div class="date">{{.CreatedAt}}</div>
+                </div>
+              </div>
+
+              {{if .Categories}}
+              <span class="tag">{{index .Categories 0}}</span>
+              {{end}}
+            </div>
+
+            <span class="post-content">
+            {{if .Title}}
+            <h3 class="post-title">{{.Title}}</h3>
+            {{end}}
+
+            <p class="post-text">{{.Content}}</p>
+
+            {{if .ImagePath}}
+            <img src="/{{.ImagePath}}" />
+            {{end}}
+            </span>
+
+            <div class="post-actions">
+              <div class="votes">
+                <span class="vote up"><wa-icon name="thumbs-up"></wa-icon> {{.Likes}}</span>
+                <span class="vote down"><wa-icon name="thumbs-down"></wa-icon> {{.Dislikes}}</span>
+                </div>
+                <span class="comments"><wa-icon name="comment"></wa-icon> {{.CommentCount}}</span>
+            </div>
+          </article>
+        </a>
+
+          {{end}} {{else}}
+          <div class="no-post">
+            <p class="no-posts">No posts found</p>
+            <p class="no-posts-description">Be the first to create a post</p>
+          </div>
+          {{end}}
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="https://ka-f.webawesome.com/webawesome@3.6.0/webawesome.loader.js"></script>
+    <script>
+      function openCreatePostModal() {
+        document.getElementById("createPostModal").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeCreatePostModal() {
+        document.getElementById("createPostModal").classList.remove("open");
+        document.body.style.overflow = "auto";
+      }
+
+      document
+        .getElementById("createPostForm")
+        ?.addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const form = event.currentTarget;
+          const title = form.title.value.trim();
+          const content = form.content.value.trim();
+          const imagePath = form.imagePath.value.trim();
+          const categoryIds = Array.from(
+            form.querySelectorAll('input[name="categories"]:checked'),
+          )
+            .map((input) => parseInt(input.value, 10))
+            .filter(Number.isFinite);
+          const messageEl = document.getElementById("createPostMessage");
+
+          try {
+            const response = await fetch("/api/posts", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              credentials: "include",
+              body: JSON.stringify({
+                title,
+                content,
+                image_path: imagePath,
+                category_ids: categoryIds,
+              }),
+            });
+
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+              messageEl.textContent =
+                result.message || "Failed to create post.";
+              messageEl.className = "message error";
+              return;
+            }
+
+            messageEl.textContent = "Post created successfully!";
+            messageEl.className = "message success";
+            setTimeout(() => window.location.reload(), 800);
+          } catch (error) {
+            messageEl.textContent = `Error creating post: ${error.message}`;
+            messageEl.className = "message error";
+          }
+        });
+
+        // format date strings to something nicer
+        document.querySelectorAll('.date').forEach(el => {
+          const date = new Date(el.textContent);
+          el.textContent = date.toLocaleString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        });
+    </script>
+  </body>
+</html>
+{{end}}
