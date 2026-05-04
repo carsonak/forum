@@ -75,6 +75,13 @@ func (db *SQLiteStore) DeleteSession(sessionID string) error {
 	return err
 }
 
+// DeleteUserSessions deletes all sessions for a user (for single session enforcement)
+func (db *SQLiteStore) DeleteUserSessions(userID int) error {
+	query := `DELETE FROM sessions WHERE user_id = ?`
+	_, err := db.Exec(query, userID)
+	return err
+}
+
 // DeleteExpiredSessions cleans up expired sessions
 func (db *SQLiteStore) DeleteExpiredSessions() error {
 	query := `DELETE FROM sessions WHERE expires_at < ?`

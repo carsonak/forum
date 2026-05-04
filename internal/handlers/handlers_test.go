@@ -4,59 +4,78 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"forum/backend/internal/dto"
-	"forum/backend/internal/middleware"
-	"forum/backend/internal/models"
-	"forum/backend/internal/services"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
+
+	"forum/backend/internal/dto"
+	"forum/backend/internal/middleware"
+	"forum/backend/internal/models"
+	"forum/backend/internal/services"
 )
 
 // --- Mocks ---
 
 type mockUserService struct {
-	signUpFunc      func(user *dto.PrivateUser) (*models.User, error)
-	loginFunc       func(email, password string) (*models.User, error)
-	getAllUsersFunc func() ([]models.User, error)
-	getUserByIDFunc func(userID int) (*models.User, error)
-	getMeFunc       func(userID int) (*models.User, error)
-	updateMeFunc    func(userID int, username, email, avatarPath, password *string) (*models.User, error)
-	deleteMeFunc    func(userID int) error
-	getMePostsFunc  func(userID int) ([]models.Post, error)
+	signUpFunc        func(user *dto.PrivateUser) (*models.User, error)
+	loginFunc         func(email, password string) (*models.User, error)
+	getAllUsersFunc   func() ([]models.User, error)
+	getUserByIDFunc   func(userID int) (*models.User, error)
+	getMeFunc         func(userID int) (*models.User, error)
+	updateMeFunc      func(userID int, username, email, avatarPath, password *string) (*models.User, error)
+	deleteMeFunc      func(userID int) error
+	getMePostsFunc    func(userID int) ([]models.Post, error)
 	getMeCommentsFunc func(userID int) ([]models.Comment, error)
-	getMeLikesFunc  func(userID int) ([]models.Post, error)
+	getMeLikesFunc    func(userID int) ([]models.Post, error)
 }
 
-func (m *mockUserService) SignUp(user *dto.PrivateUser) (*models.User, error) { return m.signUpFunc(user) }
-func (m *mockUserService) Login(email, password string) (*models.User, error)   { return m.loginFunc(email, password) }
-func (m *mockUserService) GetAllUsers() ([]models.User, error)                  { return m.getAllUsersFunc() }
-func (m *mockUserService) GetUserByID(userID int) (*models.User, error)          { return m.getUserByIDFunc(userID) }
-func (m *mockUserService) GetMe(userID int) (*models.User, error)               { return m.getMeFunc(userID) }
+func (m *mockUserService) SignUp(user *dto.PrivateUser) (*models.User, error) {
+	return m.signUpFunc(user)
+}
+
+func (m *mockUserService) Login(email, password string) (*models.User, error) {
+	return m.loginFunc(email, password)
+}
+func (m *mockUserService) GetAllUsers() ([]models.User, error) { return m.getAllUsersFunc() }
+func (m *mockUserService) GetUserByID(userID int) (*models.User, error) {
+	return m.getUserByIDFunc(userID)
+}
+func (m *mockUserService) GetMe(userID int) (*models.User, error) { return m.getMeFunc(userID) }
 func (m *mockUserService) UpdateMe(userID int, username, email, avatarPath, password *string) (*models.User, error) {
 	return m.updateMeFunc(userID, username, email, avatarPath, password)
 }
-func (m *mockUserService) DeleteMe(userID int) error                   { return m.deleteMeFunc(userID) }
-func (m *mockUserService) GetMePosts(userID int) ([]models.Post, error) { return m.getMePostsFunc(userID) }
+func (m *mockUserService) DeleteMe(userID int) error { return m.deleteMeFunc(userID) }
+func (m *mockUserService) GetMePosts(userID int) ([]models.Post, error) {
+	return m.getMePostsFunc(userID)
+}
+
 func (m *mockUserService) GetMeComments(userID int) ([]models.Comment, error) {
 	return m.getMeCommentsFunc(userID)
 }
-func (m *mockUserService) GetMeLikes(userID int) ([]models.Post, error) { return m.getMeLikesFunc(userID) }
+
+func (m *mockUserService) GetMeLikes(userID int) ([]models.Post, error) {
+	return m.getMeLikesFunc(userID)
+}
 
 type mockSessionService struct {
-	createSessionFunc   func(userID int) (*models.Session, error)
-	validateSessionFunc func(sessionID string) (int, bool)
-	logoutFunc          func(sessionID string) error
+	createSessionFunc     func(userID int) (*models.Session, error)
+	validateSessionFunc   func(sessionID string) (int, bool)
+	logoutFunc            func(sessionID string) error
+	deleteUserSessionsFunc func(userID int) error
 }
 
 func (m *mockSessionService) CreateUserSession(userID int) (*models.Session, error) {
 	return m.createSessionFunc(userID)
 }
+
 func (m *mockSessionService) ValidateSession(sessionID string) (int, bool) {
 	return m.validateSessionFunc(sessionID)
 }
 func (m *mockSessionService) Logout(sessionID string) error { return m.logoutFunc(sessionID) }
+func (m *mockSessionService) DeleteUserSessions(userID int) error {
+	return m.deleteUserSessionsFunc(userID)
+}
 
 type mockPostService struct {
 	createPostFunc         func(post *models.Post) (*models.Post, error)
@@ -68,56 +87,77 @@ type mockPostService struct {
 	getPostsByCategoryFunc func(categoryID int) ([]models.Post, error)
 }
 
-func (m *mockPostService) CreatePost(post *models.Post) (*models.Post, error) { return m.createPostFunc(post) }
-func (m *mockPostService) GetAllPosts() ([]models.Post, error)                { return m.getAllPostsFunc() }
-func (m *mockPostService) GetPostByID(postID int) (*models.Post, error)        { return m.getPostByIDFunc(postID) }
-func (m *mockPostService) UpdatePost(post *models.Post) (*models.Post, error) { return m.updatePostFunc(post) }
-func (m *mockPostService) DeletePost(postID, userID int) error                { return m.deletePostFunc(postID, userID) }
-func (m *mockPostService) GetAllCategories() ([]models.Category, error)       { return m.getAllCategoriesFunc() }
+func (m *mockPostService) CreatePost(post *models.Post) (*models.Post, error) {
+	return m.createPostFunc(post)
+}
+func (m *mockPostService) GetAllPosts() ([]models.Post, error) { return m.getAllPostsFunc() }
+func (m *mockPostService) GetPostByID(postID int) (*models.Post, error) {
+	return m.getPostByIDFunc(postID)
+}
+
+func (m *mockPostService) UpdatePost(post *models.Post) (*models.Post, error) {
+	return m.updatePostFunc(post)
+}
+
+func (m *mockPostService) DeletePost(postID, userID int) error {
+	return m.deletePostFunc(postID, userID)
+}
+
+func (m *mockPostService) GetAllCategories() ([]models.Category, error) {
+	return m.getAllCategoriesFunc()
+}
+
 func (m *mockPostService) GetPostsByCategory(categoryID int) ([]models.Post, error) {
 	return m.getPostsByCategoryFunc(categoryID)
 }
 
 type mockCommentService struct {
-	createCommentFunc      func(comment *models.Comment) (*models.Comment, error)
-	getCommentByIDFunc     func(commentID int) (*models.Comment, error)
+	createCommentFunc       func(comment *models.Comment) (*models.Comment, error)
+	getCommentByIDFunc      func(commentID int) (*models.Comment, error)
 	getCommentsByPostIDFunc func(postID int) ([]models.Comment, error)
-	updateCommentFunc      func(comment *models.Comment) (*models.Comment, error)
-	deleteCommentFunc      func(commentID, userID int) error
+	updateCommentFunc       func(comment *models.Comment) (*models.Comment, error)
+	deleteCommentFunc       func(commentID, userID int) error
 }
 
 func (m *mockCommentService) CreateComment(comment *models.Comment) (*models.Comment, error) {
 	return m.createCommentFunc(comment)
 }
+
 func (m *mockCommentService) GetCommentByID(commentID int) (*models.Comment, error) {
 	return m.getCommentByIDFunc(commentID)
 }
+
 func (m *mockCommentService) GetCommentsByPostID(postID int) ([]models.Comment, error) {
 	return m.getCommentsByPostIDFunc(postID)
 }
+
 func (m *mockCommentService) UpdateComment(comment *models.Comment) (*models.Comment, error) {
 	return m.updateCommentFunc(comment)
 }
+
 func (m *mockCommentService) DeleteComment(commentID, userID int) error {
 	return m.deleteCommentFunc(commentID, userID)
 }
 
 type mockReactionService struct {
-	reactToPostFunc          func(userID, postID int, reactionType string) (*models.Post, error)
-	removePostReactionFunc   func(userID, postID int) (*models.Post, error)
-	reactToCommentFunc       func(userID, postID, commentID int, reactionType string) (*models.Comment, error)
+	reactToPostFunc           func(userID, postID int, reactionType string) (*models.Post, error)
+	removePostReactionFunc    func(userID, postID int) (*models.Post, error)
+	reactToCommentFunc        func(userID, postID, commentID int, reactionType string) (*models.Comment, error)
 	removeCommentReactionFunc func(userID, commentID int) (*models.Comment, error)
 }
 
 func (m *mockReactionService) ReactToPost(userID, postID int, reactionType string) (*models.Post, error) {
 	return m.reactToPostFunc(userID, postID, reactionType)
 }
+
 func (m *mockReactionService) RemovePostReaction(userID, postID int) (*models.Post, error) {
 	return m.removePostReactionFunc(userID, postID)
 }
+
 func (m *mockReactionService) ReactToComment(userID, postID, commentID int, reactionType string) (*models.Comment, error) {
 	return m.reactToCommentFunc(userID, postID, commentID, reactionType)
 }
+
 func (m *mockReactionService) RemoveCommentReaction(userID, commentID int) (*models.Comment, error) {
 	return m.removeCommentReactionFunc(userID, commentID)
 }
@@ -185,7 +225,12 @@ func TestContentHandler_HandleGetPosts(t *testing.T) {
 			return []models.Post{{ID: 1, Content: "Hello"}}, nil
 		},
 	}
-	h := &ContentHandler{PostService: mPost}
+	mUser := &mockUserService{
+		getUserByIDFunc: func(userID int) (*models.User, error) {
+			return nil, nil
+		},
+	}
+	h := &ContentHandler{PostService: mPost, UserService: mUser}
 
 	req := httptest.NewRequest("GET", "/posts", nil)
 	rr := httptest.NewRecorder()

@@ -80,6 +80,10 @@ func (h *AuthHandler) HandleLogin(w http.ResponseWriter, r *http.Request) error 
 	if err != nil {
 		return err
 	}
+	// Delete all existing sessions for this user to enforce single session
+	if err := h.SessionService.DeleteUserSessions(user.ID); err != nil {
+		return err
+	}
 	// Create session
 	session, err := h.SessionService.CreateUserSession(user.ID)
 	if err != nil {

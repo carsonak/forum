@@ -24,6 +24,7 @@ type SessionServicer interface {
 	CreateUserSession(userID int) (*models.Session, error)
 	ValidateSession(sessionID string) (int, bool)
 	Logout(sessionID string) error
+	DeleteUserSessions(userID int) error
 }
 
 // PostServicer is the interface that ContentHandler and CategoryHandler depend on.
