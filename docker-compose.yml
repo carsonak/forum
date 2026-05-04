@@ -1,0 +1,26 @@
+services:
+  forum:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: forum-app
+    ports:
+      - "8080:8080"
+    volumes:
+      - forum-db:/app
+      - forum-uploads:/app/uploads
+    environment:
+      - TZ=UTC
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  forum-db:
+    driver: local
+  forum-uploads:
+    driver: local
