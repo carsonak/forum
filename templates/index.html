@@ -20,7 +20,36 @@
           <button class="create-btn" onclick="openCreatePostModal()">
             Create Post
           </button>
-          <div class="user-badge">{{printf "%.2s" .User.Username}}</div>
+
+          <div class="user-dropdown">
+            <button class="user-badge" onclick="toggleDropdown()">
+              <span>{{printf "%.2s" .User.Username}}</span>
+            </button>
+
+            <ul id="userMenu" class="dropdown-menu">
+              <li>
+                <a href="/?filter=myposts"
+                  class=" {{if eq .CurrentFilter "myposts"}}active{{end}}">
+                  My Posts
+                </a>
+              </li>
+              <li>
+                <a href="/?filter=liked"
+                  class="{{if eq .CurrentFilter "liked"}}active{{end}}">
+                  Liked Posts
+                </a>
+              </li>
+              <li>
+              <li>
+                <form method="POST" action="/api/auth/logout" style="margin: 0;">
+                  <button type="submit" class="logout-btn">
+                    Logout
+                  </button>
+                </form>
+              </li>
+            </ul>
+          </div>
+
           {{else}}
           <a href="/signup"><button class="auth-btn">Get started</button></a>
           {{end}}
@@ -32,8 +61,6 @@
         <!-- FILTER -->
         <div class="filters-modern">
           <a href="/" class="filter-pill {{if and (eq .SelectedCategoryID 0) (or (eq .CurrentFilter "") (eq .CurrentFilter "all"))}}active{{end}}">All</a>
-          <a href="/?filter=myposts" class="filter-pill {{if eq .CurrentFilter "myposts"}}active{{end}}">My Posts</a>
-          <a href="/?filter=liked" class="filter-pill {{if eq .CurrentFilter "liked"}}active{{end}}">Liked</a>
           {{range .Categories}}
           <a href="/?category={{.ID}}" class="filter-pill {{if eq $.SelectedCategoryID .ID}}active{{end}}">{{.Name}}</a>
           {{end}}
@@ -63,7 +90,7 @@
                 <textarea name="content" required></textarea>
               </div>
 
-              <div class="form-group">
+              <div class="form-group imagepath">
                 <label>Image URL (optional)</label>
                 <input type="text" name="imagePath" />
               </div>
@@ -106,9 +133,13 @@
                 </div>
               </div>
 
-              {{if .Categories}}
-              <span class="tag">{{index .Categories 0}}</span>
+            {{if .Categories}}
+            <div class="tags">
+              {{range .Categories}}
+              <span class="tag">{{.Name}}</span>
               {{end}}
+            </div>
+            {{end}}
             </div>
 
             <span class="post-content">
@@ -213,6 +244,19 @@
             hour: '2-digit',
             minute: '2-digit'
           });
+        });
+
+        // toggle user button
+        function toggleDropdown() {
+          const menu = document.getElementById("userMenu");
+          menu.style.display = menu.style.display === "block" ? "none" : "block";
+        }
+
+        document.addEventListener("click", function(event) {
+          const dropdown = document.querySelector(".user-dropdown");
+          if (!dropdown.contains(event.target)) {
+            document.getElementById("userMenu").style.display = "none";
+          }
         });
     </script>
   </body>
