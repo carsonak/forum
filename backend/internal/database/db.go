@@ -27,5 +27,5 @@ func NewSQLiteStore(driverName, dataSourceName, schemaFile string) (*SQLiteStore
 		return nil, err
 	}
 
-	return &SQLiteStore{DB: db}, nil
+	return &SQLiteStore{db}, nil
 }

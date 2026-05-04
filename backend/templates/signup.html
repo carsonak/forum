@@ -1,0 +1,103 @@
+{{define "signup"}}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up - Forum</title>
+    <link rel="stylesheet" href="static/style.css" />
+  </head>
+
+  <body>
+    <!-- AUTH CONTAINER -->
+    <body class="auth-page">
+      <div class="auth-wrapper">
+        <div class="auth-logo">Forum</div>
+
+        <h1 class="auth-title">Sign up to start using Forum</h1>
+
+        <form id="signupForm" class="auth-form">
+          <input type="text" placeholder="username" id="username" required />
+          <input
+            type="email"
+            placeholder="email@example.com"
+            id="email"
+            required
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            id="password"
+            required
+          />
+          <input
+            type="password"
+            placeholder="Confirm Password"
+            id="passwordConfirm"
+            required
+          />
+
+          <p class="auth-switch">
+            Have an account? <a href="/login">SignIn</a>
+          </p>
+
+          <button type="submit" class="auth-btn">Sign Up</button>
+
+          <div id="message"></div>
+        </form>
+      </div>
+    </body>
+
+    <script>
+      document
+        .getElementById("signupForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const email = document.getElementById("email").value;
+          const username = document.getElementById("username").value;
+          const password = document.getElementById("password").value;
+          const passwordConfirm =
+            document.getElementById("passwordConfirm").value;
+          const messageDiv = document.getElementById("message");
+
+          // Client-side validation
+          if (password !== passwordConfirm) {
+            messageDiv.innerHTML =
+              '<div class="error">Passwords do not match</div>';
+            return;
+          }
+
+          try {
+            const response = await fetch("/api/auth/signup", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                email,
+                username,
+                password,
+              }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              messageDiv.innerHTML = `<div class="error">${data.message || "Signup failed"}</div>`;
+              return;
+            }
+
+            messageDiv.innerHTML =
+              '<div class="success">Account created! Redirecting...</div>';
+            setTimeout(() => {
+              window.location.href = "/";
+            }, 1500);
+          } catch (error) {
+            messageDiv.innerHTML = `<div class="error">An error occurred: ${error.message}</div>`;
+          }
+        });
+    </script>
+  </body>
+</html>
+{{end}}

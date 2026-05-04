@@ -32,6 +32,27 @@ func (db *SQLiteStore) GetCommentsByPostID(postID int) ([]models.Comment, error)
 		}
 		comments = append(comments, comment)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	if len(comments) == 0 {
+		return comments, nil
+	}
+	ids := make([]int, len(comments))
+	for i := range comments {
+		ids[i] = comments[i].ID
+	}
+	statsMap, err := db.GetCommentsStats(ids)
+	if err != nil {
+		return comments, nil
+	}
+	for i := range comments {
+		if st, ok := statsMap[comments[i].ID]; ok {
+			comments[i].Likes = st.Likes
+			comments[i].Dislikes = st.Dislikes
+		}
+	}
 	return comments, nil
 }
 
@@ -90,6 +111,11 @@ func (db *SQLiteStore) GetCommentByID(commentID int) (*models.Comment, error) {
 		return nil, err
 	}
 
+	if likes, dislikes, err := db.GetCommentStats(comment.ID); err == nil {
+		comment.Likes = likes
+		comment.Dislikes = dislikes
+	}
+
 	return &comment, nil
 }
 
@@ -102,6 +128,6 @@ func (db *SQLiteStore) GetCommentStats(commentID int) (likes, dislikes int, err 
         FROM comment_votes
         WHERE comment_id = ?
     `
-	err = db.DB.QueryRow(query, commentID).Scan(&likes, &dislikes)
+	err = db.QueryRow(query, commentID).Scan(&likes, &dislikes)
 	return
 }
