@@ -80,27 +80,28 @@ CREATE TABLE IF NOT EXISTS comment_votes (
 );
 
 -- Triggers for auto-updating timestamps
-CREATE TRIGGER update_posts_updated_at 
+-- Triggers for auto-updating timestamps
+CREATE TRIGGER IF NOT EXISTS update_posts_updated_at 
 AFTER UPDATE ON posts
 BEGIN
     UPDATE posts SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
 END;
 
-CREATE TRIGGER update_comments_updated_at 
+CREATE TRIGGER IF NOT EXISTS update_comments_updated_at 
 AFTER UPDATE ON comments
 BEGIN
     UPDATE comments SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
 END;
 
 -- Indexes for better performance
-CREATE INDEX idx_posts_created_at ON posts(created_at DESC);
-CREATE INDEX idx_comments_created_at ON comments(created_at DESC);
-CREATE INDEX idx_post_votes_post_id ON post_votes(post_id);
-CREATE INDEX idx_post_votes_user_id ON post_votes(user_id);
-CREATE INDEX idx_comment_votes_comment_id ON comment_votes(comment_id);
-CREATE INDEX idx_comment_votes_user_id ON comment_votes(user_id);
-CREATE INDEX idx_sessions_user_id ON sessions(user_id);
-CREATE INDEX idx_sessions_expires_at ON sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_posts_created_at ON posts(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_comments_created_at ON comments(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_post_votes_post_id ON post_votes(post_id);
+CREATE INDEX IF NOT EXISTS idx_post_votes_user_id ON post_votes(user_id);
+CREATE INDEX IF NOT EXISTS idx_comment_votes_comment_id ON comment_votes(comment_id);
+CREATE INDEX IF NOT EXISTS idx_comment_votes_user_id ON comment_votes(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
 
 -- Seed default categories
 INSERT OR IGNORE INTO categories (id, name) VALUES 
