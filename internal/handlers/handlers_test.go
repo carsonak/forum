@@ -59,9 +59,10 @@ func (m *mockUserService) GetMeLikes(userID int) ([]models.Post, error) {
 }
 
 type mockSessionService struct {
-	createSessionFunc   func(userID int) (*models.Session, error)
-	validateSessionFunc func(sessionID string) (int, bool)
-	logoutFunc          func(sessionID string) error
+	createSessionFunc     func(userID int) (*models.Session, error)
+	validateSessionFunc   func(sessionID string) (int, bool)
+	logoutFunc            func(sessionID string) error
+	deleteUserSessionsFunc func(userID int) error
 }
 
 func (m *mockSessionService) CreateUserSession(userID int) (*models.Session, error) {
@@ -72,6 +73,9 @@ func (m *mockSessionService) ValidateSession(sessionID string) (int, bool) {
 	return m.validateSessionFunc(sessionID)
 }
 func (m *mockSessionService) Logout(sessionID string) error { return m.logoutFunc(sessionID) }
+func (m *mockSessionService) DeleteUserSessions(userID int) error {
+	return m.deleteUserSessionsFunc(userID)
+}
 
 type mockPostService struct {
 	createPostFunc         func(post *models.Post) (*models.Post, error)

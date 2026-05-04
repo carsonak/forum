@@ -47,6 +47,7 @@ func (m *mockUserStorer) GetPostsByUserID(userID int) ([]models.Post, error) {
 type mockSessionStorer struct {
 	createSessionFunc         func(userID int, duration time.Duration) (*models.Session, error)
 	deleteSessionFunc         func(sessionID string) error
+	deleteUserSessionsFunc    func(userID int) error
 	deleteExpiredSessionsFunc func() error
 	getSessionByIDFunc        func(sessionID string) (*models.Session, error)
 	getUserSessionsFunc       func(userID int) ([]models.Session, error)
@@ -57,6 +58,7 @@ func (m *mockSessionStorer) CreateSession(userID int, duration time.Duration) (*
 	return m.createSessionFunc(userID, duration)
 }
 func (m *mockSessionStorer) DeleteSession(sessionID string) error { return m.deleteSessionFunc(sessionID) }
+func (m *mockSessionStorer) DeleteUserSessions(userID int) error  { return m.deleteUserSessionsFunc(userID) }
 func (m *mockSessionStorer) DeleteExpiredSessions() error          { return m.deleteExpiredSessionsFunc() }
 func (m *mockSessionStorer) GetSessionByID(sessionID string) (*models.Session, error) {
 	return m.getSessionByIDFunc(sessionID)

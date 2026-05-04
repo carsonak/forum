@@ -9,6 +9,7 @@ import (
 type SessionStorer interface {
 	CreateSession(userID int, duration time.Duration) (*models.Session, error)
 	DeleteSession(sessionID string) error
+	DeleteUserSessions(userID int) error
 	DeleteExpiredSessions() error
 
 	GetSessionByID(sessionID string) (*models.Session, error)
@@ -77,6 +78,17 @@ func (s *SessionService) Logout(sessionID string) error {
 
 	if err := s.Db.DeleteSession(sessionID); err != nil {
 		return NewInternalError("failed to delete session", err)
+	}
+	return nil
+}
+
+func (s *SessionService) DeleteUserSessions(userID int) error {
+	if userID <= 0 {
+		return NewValidationError("invalid user id")
+	}
+
+	if err := s.Db.DeleteUserSessions(userID); err != nil {
+		return NewInternalError("failed to delete user sessions", err)
 	}
 	return nil
 }
