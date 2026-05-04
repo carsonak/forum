@@ -22,6 +22,14 @@ type ContentHandler struct {
 	ReactionService ReactionServicer
 }
 
+func (h *ContentHandler) getUserByID(userID int) *models.User {
+	if h == nil || h.UserService == nil {
+		return nil
+	}
+	user, _ := h.UserService.GetUserByID(userID)
+	return user
+}
+
 func (h *ContentHandler) HandleHome(w http.ResponseWriter, r *http.Request) error {
 	// Parse query parameters for filtering
 	categoryIDStr := r.URL.Query().Get("category")
@@ -97,7 +105,7 @@ func (h *ContentHandler) HandleHome(w http.ResponseWriter, r *http.Request) erro
 	// Enrich posts with author information so the template can render user details.
 	postDTOs := make([]dto.Post, len(posts))
 	for i, post := range posts {
-		author, _ := h.UserService.GetUserByID(post.UserID)
+		author := h.getUserByID(post.UserID)
 		postDTOs[i] = dto.ToPostWithAuthor(&post, author)
 	}
 
@@ -160,7 +168,7 @@ func (h *ContentHandler) HandleShowPost(w http.ResponseWriter, r *http.Request) 
 		user, _ = h.UserService.GetMe(userID)
 	}
 
-	author, _ := h.UserService.GetUserByID(post.UserID)
+	author := h.getUserByID(post.UserID)
 	postDTO := dto.ToPostWithAuthor(post, author)
 
 	comments, err := h.CommentService.GetCommentsByPostID(postID)
@@ -169,7 +177,7 @@ func (h *ContentHandler) HandleShowPost(w http.ResponseWriter, r *http.Request) 
 	}
 	commentDTOs := make([]dto.Comment, len(comments))
 	for i := range comments {
-		cAuthor, _ := h.UserService.GetUserByID(comments[i].UserID)
+		cAuthor := h.getUserByID(comments[i].UserID)
 		commentDTOs[i] = dto.ToCommentWithAuthor(&comments[i], cAuthor)
 	}
 
@@ -202,7 +210,7 @@ func (h *ContentHandler) HandleGetPosts(w http.ResponseWriter, r *http.Request) 
 	// Enrich posts with author information
 	dtos := make([]dto.Post, len(posts))
 	for i, post := range posts {
-		author, _ := h.UserService.GetUserByID(post.UserID)
+		author := h.getUserByID(post.UserID)
 		dtos[i] = dto.ToPostWithAuthor(&post, author)
 	}
 
@@ -253,7 +261,7 @@ func (h *ContentHandler) HandleGetPost(w http.ResponseWriter, r *http.Request) e
 		return err
 	}
 
-	author, _ := h.UserService.GetUserByID(post.UserID)
+	author := h.getUserByID(post.UserID)
 	writeSuccess(w, http.StatusOK, "post retrieved successfully", dto.ToPostWithAuthor(post, author))
 	return nil
 }
@@ -330,7 +338,7 @@ func (h *ContentHandler) HandleGetPostComments(w http.ResponseWriter, r *http.Re
 
 	out := make([]dto.Comment, len(comments))
 	for i := range comments {
-		author, _ := h.UserService.GetUserByID(comments[i].UserID)
+		author := h.getUserByID(comments[i].UserID)
 		out[i] = dto.ToCommentWithAuthor(&comments[i], author)
 	}
 	writeSuccess(w, http.StatusOK, "comments retrieved successfully", out)

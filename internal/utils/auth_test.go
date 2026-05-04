@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
+	"github.com/gofrs/uuid/v5"
 )
 
 func TestHashAndCheckPassword(t *testing.T) {
@@ -53,7 +53,7 @@ func TestGenerateSessionID(t *testing.T) {
 	if id1 == "" {
 		t.Fatalf("GenerateSessionID returned empty id")
 	}
-	if _, err := uuid.Parse(id1); err != nil {
+	if _, err := uuid.FromString(id1); err != nil {
 		t.Fatalf("GenerateSessionID returned invalid UUID: %v", err)
 	}
 
