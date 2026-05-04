@@ -27,4 +27,4 @@ RUN mkdir -p uploads
 
 # ENV GODEBUG=netdns=go
 EXPOSE 8080
-CMD ["forum-server"]
+CMD ["./forum-server"]
