@@ -329,7 +329,72 @@ body {
   max-width: 500px;
 }
 
-/* ================= AUTH PAGE (MODERN UI) ================= */
+/* user menu button */
+.user-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.user-badge {
+  background: #333;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: 50px;
+  background: white;
+  list-style: none;
+  padding: 8px 0;
+  margin: 0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  display: none;
+  min-width: 150px;
+}
+
+.dropdown-menu li {
+  padding: 0;
+}
+
+.dropdown-menu a {
+  display: block;
+  padding: 10px 15px;
+  text-decoration: none;
+  color: #333;
+}
+
+.dropdown-menu a:hover {
+  background: #f5f5f5;
+}
+
+.dropdown-menu .active {
+  font-weight: bold;
+  background: #eee;
+}
+
+/* logout */
+.logout-btn {
+  background: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  padding: 10px 15px;
+  background: rgb(255, 94, 0);
+  color: white;
+  font-size: medium;
+  font-weight: bold;
+}
+
+/* ================= AUTH PAGE ================= */
 
 .auth-page {
   display: flex;
@@ -440,7 +505,7 @@ body {
 .modal-close {
   border: none;
   background: none;
-  font-size: 22px;
+  font-size: 20px;
   cursor: pointer;
 }
 
@@ -485,6 +550,10 @@ textarea {
   display: flex;
   gap: 6px;
   align-items: center;
+}
+
+.imagepath {
+  visibility: hidden;
 }
 
 /* BUTTONS */
