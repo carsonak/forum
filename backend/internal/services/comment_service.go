@@ -35,7 +35,7 @@ func (s *CommentService) GetCommentByID(commentID int) (*models.Comment, error) 
 		return nil, NewInternalError("error while querying DB", err)
 	}
 	if comment == nil {
-		return nil, NewInternalError("error while querying DB", err)
+		return nil, NewNotFoundError("comment not found")
 	}
 	return comment, nil
 }

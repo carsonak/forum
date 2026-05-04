@@ -105,6 +105,8 @@ func ToComment(c *models.Comment) Comment {
 		PostID:    c.PostID,
 		Author:    PublicUser{ID: c.UserID},
 		Content:   c.Content,
+		Likes:     c.Likes,
+		Dislikes:  c.Dislikes,
 		CreatedAt: c.CreatedAt,
 		UpdatedAt: c.UpdatedAt,
 	}
@@ -132,8 +134,8 @@ func ToCommentWithAuthor(c *models.Comment, author *models.User) Comment {
 		PostID:    c.PostID,
 		Author:    authorDTO,
 		Content:   c.Content,
-		Likes:     0,
-		Dislikes:  0,
+		Likes:     c.Likes,
+		Dislikes:  c.Dislikes,
 		CreatedAt: c.CreatedAt,
 		UpdatedAt: c.UpdatedAt,
 	}

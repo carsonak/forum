@@ -84,14 +84,22 @@ func (s *ReactionService) ReactToComment(userID, postID, commentID int, reaction
 	if userID <= 0 {
 		return nil, NewValidationError("invalid user ID")
 	}
-	if postID <= 0 {
-		return nil, NewValidationError("invalid post ID")
-	}
 	if commentID <= 0 {
 		return nil, NewValidationError("invalid comment ID")
 	}
 	if reactionType == "" {
 		return nil, NewValidationError("reaction type cannot be empty")
+	}
+
+	existing, err := s.Db.GetCommentByID(commentID)
+	if err != nil {
+		return nil, NewInternalError("error while querying DB", err)
+	}
+	if existing == nil {
+		return nil, NewNotFoundError("comment not found")
+	}
+	if postID > 0 && existing.PostID != postID {
+		return nil, NewValidationError("comment does not belong to this post")
 	}
 
 	voteType, err := reactionTypeToVoteType(reactionType)

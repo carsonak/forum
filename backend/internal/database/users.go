@@ -13,7 +13,7 @@ import (
 func (db *SQLiteStore) GetAllUsers() ([]models.User, error) {
 	query := `SELECT id, email, username, avatar_path, created_at FROM users ORDER BY created_at DESC`
 
-	rows, err := db.DB.Query(query)
+	rows, err := db.Query(query)
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (db *SQLiteStore) GetAllUsers() ([]models.User, error) {
 func (db *SQLiteStore) CreateUser(user *models.User) (*models.User, error) {
 	query := `INSERT INTO users (email, username, avatar_path, password) VALUES (?, ?, ?, ?)`
 
-	result, err := db.DB.Exec(query, user.Email, user.Username, user.AvatarPath, user.Password)
+	result, err := db.Exec(query, user.Email, user.Username, user.AvatarPath, user.Password)
 	if err != nil {
 		return nil, err
 	}
@@ -59,7 +59,7 @@ func (db *SQLiteStore) GetUserByID(userID int) (*models.User, error) {
 	query := `SELECT id, email, username, avatar_path, created_at FROM users WHERE id = ?`
 
 	var user models.User
-	err := db.DB.QueryRow(query, userID).Scan(&user.ID, &user.Email, &user.Username, &user.AvatarPath, &user.CreatedAt)
+	err := db.QueryRow(query, userID).Scan(&user.ID, &user.Email, &user.Username, &user.AvatarPath, &user.CreatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
@@ -74,7 +74,7 @@ func (db *SQLiteStore) GetUserByEmail(email string) (*models.User, error) {
 	query := `SELECT id, email, username, avatar_path, password, created_at FROM users WHERE email = ?`
 
 	var user models.User
-	err := db.DB.QueryRow(query, email).Scan(&user.ID, &user.Email, &user.Username, &user.AvatarPath, &user.Password, &user.CreatedAt)
+	err := db.QueryRow(query, email).Scan(&user.ID, &user.Email, &user.Username, &user.AvatarPath, &user.Password, &user.CreatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
@@ -89,7 +89,7 @@ func (db *SQLiteStore) GetUserByUsername(username string) (*models.User, error) 
 	query := `SELECT id, email, username, avatar_path, created_at FROM users WHERE username = ?`
 
 	var user models.User
-	err := db.DB.QueryRow(query, username).Scan(&user.ID, &user.Email, &user.Username, &user.AvatarPath, &user.CreatedAt)
+	err := db.QueryRow(query, username).Scan(&user.ID, &user.Email, &user.Username, &user.AvatarPath, &user.CreatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
@@ -108,7 +108,7 @@ func (db *SQLiteStore) GetPostsByUserID(userID int) ([]models.Post, error) {
         ORDER BY p.created_at DESC
     `
 
-	rows, err := db.DB.Query(query, userID)
+	rows, err := db.Query(query, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -124,12 +124,16 @@ func (db *SQLiteStore) GetPostsByUserID(userID int) ([]models.Post, error) {
 		}
 		posts = append(posts, post)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	db.attachPostCategoriesAndStats(posts)
 	return posts, nil
 }
 
 // DeleteUser removes a user and all their associated data by ID.
 func (db *SQLiteStore) DeleteUser(userID int) error {
-	_, err := db.DB.Exec(`DELETE FROM users WHERE id = ?`, userID)
+	_, err := db.Exec(`DELETE FROM users WHERE id = ?`, userID)
 	return err
 }
 
@@ -141,7 +145,7 @@ func (db *SQLiteStore) UpdateUser(userID int, username, email, avatarPath, passw
 		avatar_path = COALESCE(?, avatar_path),
 		password    = COALESCE(?, password)
 	WHERE id = ?`
-	_, err := db.DB.Exec(query, username, email, avatarPath, passwordHash, userID)
+	_, err := db.Exec(query, username, email, avatarPath, passwordHash, userID)
 	return err
 }
 
@@ -153,7 +157,7 @@ func (db *SQLiteStore) GetUserComments(userID int) ([]models.Comment, error) {
         ORDER BY c.created_at DESC
     `
 
-	rows, err := db.DB.Query(query, userID)
+	rows, err := db.Query(query, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -200,7 +204,7 @@ func (db *SQLiteStore) GetUsersByIDs(userIDs []int) (map[int]models.User, error)
 		strings.Join(placeholders, ", "),
 	)
 
-	rows, err := db.DB.Query(query, args...)
+	rows, err := db.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -227,7 +231,7 @@ func (db *SQLiteStore) GetUserLikes(userID int) ([]models.Post, error) {
         ORDER BY pv.created_at DESC
     `
 
-	rows, err := db.DB.Query(query, userID)
+	rows, err := db.Query(query, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -243,5 +247,9 @@ func (db *SQLiteStore) GetUserLikes(userID int) ([]models.Post, error) {
 		}
 		posts = append(posts, post)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	db.attachPostCategoriesAndStats(posts)
 	return posts, nil
 }

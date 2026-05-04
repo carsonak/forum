@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"html/template"
 	"net/http"
 	"strconv"
@@ -122,6 +123,74 @@ func (h *ContentHandler) HandleHome(w http.ResponseWriter, r *http.Request) erro
 	return safeTemplateExecute(w, tmpl, "index", data)
 }
 
+// HandleShowPost serves the HTML page for a single post (public; actions depend on session).
+func (h *ContentHandler) HandleShowPost(w http.ResponseWriter, r *http.Request) error {
+	postID, err := getURLParamInt(r, "id")
+	if err != nil {
+		return err
+	}
+
+	post, err := h.PostService.GetPostByID(postID)
+	if err != nil {
+		var nf *services.NotFoundError
+		if errors.As(err, &nf) {
+			http.Error(w, "Post not found", http.StatusNotFound)
+			return nil
+		}
+		return err
+	}
+
+	var user *models.User
+	var userID int
+	userIDCtx, ok := middleware.GetUserID(r.Context())
+	if !ok {
+		cookie, cerr := r.Cookie("session_token")
+		if cerr == nil && cookie.Value != "" {
+			id, valid := h.SessionService.ValidateSession(cookie.Value)
+			if valid && id > 0 {
+				userID = id
+				ok = true
+			}
+		}
+	} else {
+		userID = userIDCtx
+		ok = true
+	}
+	if ok && userID > 0 {
+		user, _ = h.UserService.GetMe(userID)
+	}
+
+	author, _ := h.UserService.GetUserByID(post.UserID)
+	postDTO := dto.ToPostWithAuthor(post, author)
+
+	comments, err := h.CommentService.GetCommentsByPostID(postID)
+	if err != nil {
+		return err
+	}
+	commentDTOs := make([]dto.Comment, len(comments))
+	for i := range comments {
+		cAuthor, _ := h.UserService.GetUserByID(comments[i].UserID)
+		commentDTOs[i] = dto.ToCommentWithAuthor(&comments[i], cAuthor)
+	}
+
+	tmpl, err := template.ParseFiles("templates/post.html")
+	if err != nil {
+		return err
+	}
+
+	data := struct {
+		User     *models.User
+		Post     dto.Post
+		Comments []dto.Comment
+	}{
+		User:     user,
+		Post:     postDTO,
+		Comments: commentDTOs,
+	}
+
+	return safeTemplateExecute(w, tmpl, "post", data)
+}
+
 // --- Posts ---
 
 func (h *ContentHandler) HandleGetPosts(w http.ResponseWriter, r *http.Request) error {
@@ -184,7 +253,8 @@ func (h *ContentHandler) HandleGetPost(w http.ResponseWriter, r *http.Request) e
 		return err
 	}
 
-	writeSuccess(w, http.StatusOK, "post retrieved successfully", dto.ToPost(post))
+	author, _ := h.UserService.GetUserByID(post.UserID)
+	writeSuccess(w, http.StatusOK, "post retrieved successfully", dto.ToPostWithAuthor(post, author))
 	return nil
 }
 
@@ -258,7 +328,12 @@ func (h *ContentHandler) HandleGetPostComments(w http.ResponseWriter, r *http.Re
 		return err
 	}
 
-	writeSuccess(w, http.StatusOK, "comments retrieved successfully", dto.ToComments(comments))
+	out := make([]dto.Comment, len(comments))
+	for i := range comments {
+		author, _ := h.UserService.GetUserByID(comments[i].UserID)
+		out[i] = dto.ToCommentWithAuthor(&comments[i], author)
+	}
+	writeSuccess(w, http.StatusOK, "comments retrieved successfully", out)
 	return nil
 }
 

@@ -18,7 +18,7 @@
         <div class="nav-actions">
           {{if .User}}
           <button class="create-btn" onclick="openCreatePostModal()">
-            Create +
+            Create Post
           </button>
           <div class="user-badge">{{printf "%.2s" .User.Username}}</div>
           {{else}}
@@ -95,6 +95,7 @@
         <div class="posts">
           {{if .Posts}} {{range .Posts}}
 
+          <a href="/posts/{{.ID}}">
           <article class="post modern-post">
             <div class="post-top">
               <div class="post-user">
@@ -127,12 +128,16 @@
                 <span class="vote up"><wa-icon name="thumbs-up"></wa-icon> {{.Likes}}</span>
                 <span class="vote down"><wa-icon name="thumbs-down"></wa-icon> {{.Dislikes}}</span>
                 </div>
-                <span class="comments"> <a href="/posts/{{.ID}}"><wa-icon name="comment"></wa-icon> {{.CommentCount}}</a></span>
+                <span class="comments"><wa-icon name="comment"></wa-icon> {{.CommentCount}}</span>
             </div>
           </article>
+        </a>
 
           {{end}} {{else}}
-          <p class="no-posts">No posts yet</p>
+          <div class="no-post">
+            <p class="no-posts">No posts found</p>
+            <p class="no-posts-description">Be the first to create a post</p>
+          </div>
           {{end}}
         </div>
       </main>
@@ -172,6 +177,7 @@
               headers: {
                 "Content-Type": "application/json",
               },
+              credentials: "include",
               body: JSON.stringify({
                 title,
                 content,

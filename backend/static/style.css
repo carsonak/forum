@@ -274,6 +274,32 @@ body {
   text-decoration: none;
 }
 
+.no-post {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.no-posts {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.no-posts-description {
+
+  font-size: 1rem;
+  color: #6b7280;
+}
+
+.no-posts-description a {
+  color: #f97316;
+  text-decoration: none;
+  font-weight: 500;
+}
+
 /* MODAL BASE (hidden by default) */
 .modal {
   position: fixed;
@@ -484,4 +510,153 @@ textarea {
 
 .form-actions button[type="button"] {
   background: #d6d6d6;
+}
+
+/* ================= SINGLE POST PAGE (matches index .modern-post) ================= */
+
+.back-to-posts {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #4b5563;
+}
+
+.back-to-posts:hover {
+  color: #111;
+}
+
+.modern-post--single .post-content {
+  margin: 0;
+  display: block;
+}
+
+.modern-post--single .post-title {
+  font-size: 1.35rem;
+  margin-top: 0.25rem;
+}
+
+.modern-post--single .post-text {
+  white-space: pre-wrap;
+}
+
+.post-author-email {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-top: 0.1rem;
+}
+
+button.vote {
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.post-reaction-message {
+  margin-top: 0.75rem;
+}
+
+.post-page-comments {
+  margin-top: 1.8rem;
+}
+
+.comments-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 0.75rem;
+}
+
+.modern-post--comments {
+  padding-top: 1.25rem;
+}
+
+.comment-form-block {
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #d1d5db;
+}
+
+.comment-form-block .form-group {
+  margin-bottom: 12px;
+}
+
+.comment-submit-btn {
+  padding: 0.65rem 1.2rem;
+  border-radius: 10px;
+  border: none;
+  background: #000;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.comment-submit-btn:hover {
+  opacity: 0.92;
+}
+
+.comment-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.comment-list-item {
+  padding: 1.1rem 0;
+  border-top: 1px solid #d1d5db;
+}
+
+.comment-list-item:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.comment-post-top {
+  margin-bottom: 0.45rem !important;
+}
+
+.avatar-circle--sm {
+  width: 36px;
+  height: 36px;
+  font-size: 0.8rem;
+}
+
+.username--sm {
+  font-size: 1rem;
+}
+
+.date--sm {
+  font-size: 0.72rem;
+  color: #6b7280;
+}
+
+.comment-body {
+  margin-bottom: 0.6rem;
+}
+
+.votes--sm {
+  gap: 0.5rem;
+}
+
+.votes--sm .vote {
+  padding: 0.35rem 0.55rem;
+  font-size: 0.8rem;
+  cursor: default;
+}
+
+.votes--sm button.vote {
+  cursor: pointer;
+}
+
+.comment-reaction-message {
+  margin-top: 0.75rem;
+  min-height: 0;
+}
+
+.no-comments-block {
+  padding: 0.5rem 0 0.25rem;
+}
+
+.no-comments-block a {
+  color: #f97316;
+  font-weight: 500;
 }

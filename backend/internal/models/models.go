@@ -56,6 +56,8 @@ type Comment struct {
 	PostID    int       `json:"post_id"`
 	UserID    int       `json:"user_id"`
 	Content   string    `json:"content"`
+	Likes     int       `json:"likes"`
+	Dislikes  int       `json:"dislikes"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
