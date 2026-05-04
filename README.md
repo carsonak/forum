@@ -304,35 +304,87 @@ Frontend runs with standard static files.
 
 # Docker Setup
 
-Build and run the application using Docker:
+## Using Docker Compose (Recommended)
+
+The easiest way to run the application is with Docker Compose, which handles the build and manages data persistence:
 
 ```bash
-docker build -t forum-app .
-docker run -p 8080:8080 forum-app
+# Start the application
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop the application
+docker-compose down
+
+# Stop and remove all volumes (data)
+docker-compose down -v
 ```
 
-This ensures:
+## Using Docker Directly
 
-* environment consistency
-* dependency isolation
-* portable deployment
+Alternatively, build and run with Docker commands:
+
+```bash
+# Build the image
+docker build -t forum-app .
+
+# Run the container
+docker run -p 8080:8080 \
+  -v forum-db:/app \
+  -v forum-uploads:/app/uploads \
+  forum-app
+```
+
+Docker ensures:
+
+* environment consistency across different systems
+* dependency isolation from the host machine
+* portable and reproducible deployments
 
 ---
 
 # Running the Application
 
-Without Docker:
+## With Docker Compose (Recommended)
 
 ```bash
-cd backend/cmd
-go run server.go
+# Build and start the application
+docker-compose up -d
 ```
 
-The application will be available at:
+## With Docker
 
 ```bash
+# Build the image
+docker build -t forum-app .
+
+# Run the container
+docker run -p 8080:8080 forum-app
+```
+
+## Without Docker (Local Development)
+
+```bash
+go run ./cmd/server.go
+```
+
+## Accessing the Application
+
+Once running, access the forum at:
+
+```
 http://localhost:8080
 ```
+
+### Data Persistence
+
+When using Docker Compose:
+- The SQLite database (`forum.db`) is persisted in the `forum-db` volume
+- User uploads are stored in the `forum-uploads` volume
+- Data persists even when containers are stopped or restarted
+- Use `docker-compose down -v` to delete all data
 
 ---
 
