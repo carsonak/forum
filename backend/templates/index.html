@@ -5,299 +5,209 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Forum</title>
-    <link rel="stylesheet" href="static/style.css" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@3.6.0/styles/themes/default.css">
   </head>
+
   <body>
-    <!-- NAVBAR -->
-    <header class="navbar">
-      <div class="logo">Forum</div>
+    <div class="page">
+      <!-- NAVBAR -->
+      <header class="navbar container">
+        <div class="logo">Forum</div>
 
-      <div class="nav-actions">
+        <div class="nav-actions">
+          {{if .User}}
+          <button class="create-btn" onclick="openCreatePostModal()">
+            Create +
+          </button>
+          <div class="user-badge">{{printf "%.2s" .User.Username}}</div>
+          {{else}}
+          <a href="/signup"><button class="auth-btn">Get started</button></a>
+          {{end}}
+        </div>
+      </header>
+
+      <!-- CONTENT -->
+      <main class="container">
+        <!-- FILTER -->
+        <div class="filters-modern">
+          <a href="/" class="filter-pill {{if and (eq .SelectedCategoryID 0) (or (eq .CurrentFilter "") (eq .CurrentFilter "all"))}}active{{end}}">All</a>
+          <a href="/?filter=myposts" class="filter-pill {{if eq .CurrentFilter "myposts"}}active{{end}}">My Posts</a>
+          <a href="/?filter=liked" class="filter-pill {{if eq .CurrentFilter "liked"}}active{{end}}">Liked</a>
+          {{range .Categories}}
+          <a href="/?category={{.ID}}" class="filter-pill {{if eq $.SelectedCategoryID .ID}}active{{end}}">{{.Name}}</a>
+          {{end}}
+        </div>
+
+        <!-- CREATE POST MODAL -->
         {{if .User}}
-        <button class="btn-create-post" onclick="openCreatePostModal()">
-           Create Post
-        </button>
-        <span style="color: var(--gray-700); font-size: 0.875rem"
-          >@{{.User.Username}}</span
-        >
-        <form method="POST" action="/logout" style="margin: 0">
-          <button type="submit">Logout</button>
-        </form>
-        {{else}}
-        <a href="/login">Login</a>
-        <a href="/signup">Signup</a>
-        {{end}}
-      </div>
-    </header>
-
-    <!-- MAIN CONTENT -->
-    <div class="container">
-      <!-- CREATE POST MODAL -->
-      {{if .User}}
-      <div id="createPostModal" class="modal">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2>✏️ Create a New Post</h2>
-            <button class="modal-close" onclick="closeCreatePostModal()">
-              ×
-            </button>
-          </div>
-
-          <form id="createPostForm">
-            <div id="message"></div>
-
-            <div class="form-group">
-              <label for="title">Title</label>
-              <input
-                type="text"
-                id="title"
-                name="title"
-                placeholder="What's on your mind?"
-                required
-              />
-            </div>
-
-            <div class="form-group">
-              <label for="content">Content</label>
-              <textarea
-                id="content"
-                name="content"
-                placeholder="Share your thoughts..."
-                required
-              ></textarea>
-            </div>
-
-            <div class="form-group">
-              <label for="imagePath">Image URL (optional)</label>
-              <input
-                type="text"
-                id="imagePath"
-                name="imagePath"
-                placeholder="https://example.com/image.jpg"
-              />
-            </div>
-
-            <div class="form-group">
-              <label>Categories</label>
-              <div class="categories-grid">
-                {{range .Categories}}
-                <div class="category-checkbox">
-                  <input
-                    type="checkbox"
-                    id="cat-{{.}}"
-                    name="category_ids"
-                    value="{{.}}"
-                  />
-                  <label for="cat-{{.}}">{{.}}</label>
-                </div>
-                {{end}}
-              </div>
-            </div>
-
-            <div class="form-actions">
-              <button type="submit">Publish Post</button>
-              <button type="reset">Clear</button>
-              <button
-                type="button"
-                onclick="closeCreatePostModal()"
-                style="background: var(--gray-200); color: var(--gray-700)"
-              >
-                Cancel
+        <div id="createPostModal" class="modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2>Create a New Post</h2>
+              <button class="modal-close" onclick="closeCreatePostModal()">
+                <wa-icon name="x"></wa-icon>
               </button>
             </div>
-          </form>
+
+            <form id="createPostForm" method="POST" action="/api/posts">
+              <div id="createPostMessage" class="message"></div>
+
+              <div class="form-group">
+                <label>Title</label>
+                <input type="text" name="title" required />
+              </div>
+
+              <div class="form-group">
+                <label>Content</label>
+                <textarea name="content" required></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Image URL (optional)</label>
+                <input type="text" name="imagePath" />
+              </div>
+
+              <div class="form-group">
+                <label>Categories</label>
+                <div class="categories-grid">
+                  {{range .Categories}}
+                  <label class="category-checkbox">
+                    <input type="checkbox" name="categories" value="{{.ID}}" />
+                    {{.Name}}
+                  </label>
+                  {{end}}
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit">Publish</button>
+                <button type="button" onclick="closeCreatePostModal()">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
-      {{end}}
-
-      <!-- CATEGORY FILTERS -->
-      <div class="filters">
-        <!-- Public filters -->
-        <a href="/?filter=all" class="filter">📌 All Posts</a>
-
-        {{range .Categories}}
-        <a href="/?category={{.}}" class="filter">{{.}}</a>
         {{end}}
 
-        <!-- Logged-in only -->
-        {{if .User}}
-        <a href="/?filter=my-posts" class="filter">👤 My Posts</a>
-        <a href="/?filter=liked" class="filter">❤️ Liked</a>
-        {{end}}
-      </div>
+        <!-- POSTS -->
+        <div class="posts">
+          {{if .Posts}} {{range .Posts}}
 
-      <div class="divider"></div>
+          <article class="post modern-post">
+            <div class="post-top">
+              <div class="post-user">
+                <div class="avatar avatar-circle">{{printf "%.2s" .Author.Username}}</div>
+                <div>
+                  <div class="username">{{.Author.Username}}</div>
+                  <div class="date">{{.CreatedAt}}</div>
+                </div>
+              </div>
 
-      <!-- POSTS SECTION -->
-      <div class="posts">
-        {{if .Posts}} {{range .Posts}}
-        <article class="post">
-          <!-- USER -->
-          <div class="post-header">
-            <div
-              class="avatar"
-              style="background-image: url('{{if .Author.AvatarPath}}/{{.Author.AvatarPath}}{{else}}data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ctext x=%2212%22 y=%2220%22 text-anchor=%22middle%22 font-size=%2220%22%3E👤%3C/text%3E%3C/svg%3E{{end}}'); background-size: cover; background-position: center;"
-            ></div>
-            <div class="user-meta">
-              <span class="username">{{.Author.Username}}</span>
-              <span class="email">{{.Author.Email}}</span>
-            </div>
-          </div>
-
-          <!-- TITLE & CONTENT -->
-          <div class="post-body">
-            {{if .Title}}
-            <h4 style="margin-bottom: 0.5rem; color: var(--primary)">
-              {{.Title}}
-            </h4>
-            {{end}}
-            <p class="post-text">{{.Content}}</p>
-          </div>
-
-          <!-- IMAGE -->
-          {{if .ImagePath}}
-          <div style="padding: 0 1rem">
-            <img src="/{{.ImagePath}}" class="post-image" alt="Post image" />
-          </div>
-          {{end}}
-
-          <!-- REACTIONS & COMMENTS -->
-          <div class="post-footer">
-            <div class="reactions-left">
-              {{if $.User}}
-              <form
-                method="POST"
-                action="/api/posts/{{.ID}}/reaction"
-                style="margin: 0; padding: 0.5rem 0.75rem"
-              >
-                <input type="hidden" name="reaction_type" value="upvote" />
-                <button
-                  type="submit"
-                  style="
-                    background: none;
-                    border: none;
-                    cursor: pointer;
-                    padding: 0;
-                    color: inherit;
-                  "
-                >
-                  👍 {{.Likes}}
-                </button>
-              </form>
-
-              <form
-                method="POST"
-                action="/api/posts/{{.ID}}/reaction"
-                style="margin: 0; padding: 0.5rem 0.75rem"
-              >
-                <input type="hidden" name="reaction_type" value="downvote" />
-                <button
-                  type="submit"
-                  style="
-                    background: none;
-                    border: none;
-                    cursor: pointer;
-                    padding: 0;
-                    color: inherit;
-                  "
-                >
-                  👎 {{.Dislikes}}
-                </button>
-              </form>
-              {{else}}
-              <span>👍 {{.Likes}}</span>
-              <span>👎 {{.Dislikes}}</span>
+              {{if .Categories}}
+              <span class="tag">{{index .Categories 0}}</span>
               {{end}}
             </div>
 
-            <div class="reactions-right">
-              <a
-                href="/posts/{{.ID}}"
-                style="text-decoration: none; color: var(--gray-700)"
-              >
-                💬 {{.CommentCount}} Comments
-              </a>
+            <span class="post-content">
+            {{if .Title}}
+            <h3 class="post-title">{{.Title}}</h3>
+            {{end}}
+
+            <p class="post-text">{{.Content}}</p>
+
+            {{if .ImagePath}}
+            <img src="/{{.ImagePath}}" />
+            {{end}}
+            </span>
+
+            <div class="post-actions">
+              <div class="votes">
+                <span class="vote up"><wa-icon name="thumbs-up"></wa-icon> {{.Likes}}</span>
+                <span class="vote down"><wa-icon name="thumbs-down"></wa-icon> {{.Dislikes}}</span>
+                </div>
+                <span class="comments"> <a href="/posts/{{.ID}}"><wa-icon name="comment"></wa-icon> {{.CommentCount}}</a></span>
             </div>
-          </div>
-        </article>
-        {{end}} {{else}}
-        <div class="no-posts">
-          <p style="font-size: 1.125rem; margin-bottom: 0.5rem">No posts yet</p>
-          <p style="color: var(--gray-700)">
-            Be the first to share something! {{if not .User}}<a
-              href="/signup"
-              style="color: var(--primary)"
-              >Sign up</a
-            >
-            to get started.{{end}}
-          </p>
+          </article>
+
+          {{end}} {{else}}
+          <p class="no-posts">No posts yet</p>
+          {{end}}
         </div>
-        {{end}}
-      </div>
+      </main>
     </div>
 
+    <script type="module" src="https://ka-f.webawesome.com/webawesome@3.6.0/webawesome.loader.js"></script>
     <script>
-      /* Modal Functions */
       function openCreatePostModal() {
-        document.getElementById('createPostModal').classList.add('open');
-        document.body.style.overflow = 'hidden';
+        document.getElementById("createPostModal").classList.add("open");
+        document.body.style.overflow = "hidden";
       }
 
       function closeCreatePostModal() {
-        document.getElementById('createPostModal').classList.remove('open');
-        document.body.style.overflow = 'auto';
-        document.getElementById('createPostForm').reset();
-        document.getElementById('message').innerHTML = '';
+        document.getElementById("createPostModal").classList.remove("open");
+        document.body.style.overflow = "auto";
       }
 
-      /* Close modal when clicking outside the content */
-      document.getElementById('createPostModal')?.addEventListener('click', (e) => {
-        if (e.target.id === 'createPostModal') {
-          closeCreatePostModal();
-        }
-      });
+      document
+        .getElementById("createPostForm")
+        ?.addEventListener("submit", async function (event) {
+          event.preventDefault();
 
-      {{if .User}}
-      document.getElementById('createPostForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
+          const form = event.currentTarget;
+          const title = form.title.value.trim();
+          const content = form.content.value.trim();
+          const imagePath = form.imagePath.value.trim();
+          const categoryIds = Array.from(
+            form.querySelectorAll('input[name="categories"]:checked'),
+          )
+            .map((input) => parseInt(input.value, 10))
+            .filter(Number.isFinite);
+          const messageEl = document.getElementById("createPostMessage");
 
-        const title = document.getElementById('title').value;
-        const content = document.getElementById('content').value;
-        const imagePath = document.getElementById('imagePath').value;
-        const categoryCheckboxes = document.querySelectorAll('input[name="category_ids"]:checked');
-        const categoryIds = Array.from(categoryCheckboxes).map(cb => parseInt(cb.value));
-        const messageDiv = document.getElementById('message');
+          try {
+            const response = await fetch("/api/posts", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                title,
+                content,
+                image_path: imagePath,
+                category_ids: categoryIds,
+              }),
+            });
 
-        try {
-          const response = await fetch('/api/posts', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              title,
-              content,
-              image_path: imagePath,
-              category_ids: categoryIds,
-            }),
-          });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+              messageEl.textContent =
+                result.message || "Failed to create post.";
+              messageEl.className = "message error";
+              return;
+            }
 
-          const data = await response.json();
-
-          if (!response.ok) {
-            messageDiv.innerHTML = `<div class="message error">${data.message || 'Failed to create post'}</div>`;
-            return;
+            messageEl.textContent = "Post created successfully!";
+            messageEl.className = "message success";
+            setTimeout(() => window.location.reload(), 800);
+          } catch (error) {
+            messageEl.textContent = `Error creating post: ${error.message}`;
+            messageEl.className = "message error";
           }
+        });
 
-          messageDiv.innerHTML = '<div class="message success">✓ Post published! Reloading...</div>';
-          setTimeout(() => {
-            window.location.reload();
-          }, 1500);
-        } catch (error) {
-          messageDiv.innerHTML = `<div class="message error">An error occurred: ${error.message}</div>`;
-        }
-      });
-      {{end}}
+        // format date strings to something nicer
+        document.querySelectorAll('.date').forEach(el => {
+          const date = new Date(el.textContent);
+          el.textContent = date.toLocaleString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        });
     </script>
   </body>
 </html>

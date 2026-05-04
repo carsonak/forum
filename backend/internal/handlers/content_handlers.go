@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"html/template"
 	"net/http"
+	"strconv"
 
 	"forum/backend/internal/dto"
 
@@ -21,7 +22,68 @@ type ContentHandler struct {
 }
 
 func (h *ContentHandler) HandleHome(w http.ResponseWriter, r *http.Request) error {
-	posts, err := h.PostService.GetAllPosts()
+	// Parse query parameters for filtering
+	categoryIDStr := r.URL.Query().Get("category")
+	filterType := r.URL.Query().Get("filter") // "myposts" or "liked"
+
+	var categoryID int
+	if categoryIDStr != "" {
+		id, err := strconv.Atoi(categoryIDStr)
+		if err == nil && id > 0 {
+			categoryID = id
+		}
+	}
+
+	// Get user from context first (if using auth middleware), otherwise check session cookie
+	var user *models.User
+	var userID int
+	userIDCtx, ok := middleware.GetUserID(r.Context())
+	if !ok {
+		// No user in context, check for session cookie (for public routes)
+		cookie, err := r.Cookie("session_token")
+		if err == nil && cookie.Value != "" {
+			// Validate the session
+			id, validSession := h.SessionService.ValidateSession(cookie.Value)
+			if validSession && id > 0 {
+				userID = id
+				ok = true
+			}
+		}
+	} else {
+		userID = userIDCtx
+		ok = true
+	}
+
+	if ok && userID > 0 {
+		user, _ = h.UserService.GetMe(userID)
+	}
+
+	// Fetch posts based on filter
+	var posts []models.Post
+	var err error
+	switch filterType {
+	case "myposts":
+		if userID <= 0 {
+			// Redirect to all posts if not logged in
+			posts, err = h.PostService.GetAllPosts()
+		} else {
+			posts, err = h.UserService.GetMePosts(userID)
+		}
+	case "liked":
+		if userID <= 0 {
+			// Redirect to all posts if not logged in
+			posts, err = h.PostService.GetAllPosts()
+		} else {
+			posts, err = h.UserService.GetMeLikes(userID)
+		}
+	default:
+		if categoryID > 0 {
+			posts, err = h.PostService.GetPostsByCategory(categoryID)
+		} else {
+			posts, err = h.PostService.GetAllPosts()
+		}
+	}
+
 	if err != nil {
 		return err
 	}
@@ -29,12 +91,6 @@ func (h *ContentHandler) HandleHome(w http.ResponseWriter, r *http.Request) erro
 	categories, err := h.PostService.GetAllCategories()
 	if err != nil {
 		return err
-	}
-
-	// Extract category names for the template
-	categoryNames := make([]string, len(categories))
-	for i, cat := range categories {
-		categoryNames[i] = cat.Name
 	}
 
 	// Enrich posts with author information so the template can render user details.
@@ -49,38 +105,18 @@ func (h *ContentHandler) HandleHome(w http.ResponseWriter, r *http.Request) erro
 		return err
 	}
 
-	// Get user from context first (if using auth middleware), otherwise check session cookie
-	var user *models.User
-	userID, ok := middleware.GetUserID(r.Context())
-	if !ok {
-		// No user in context, check for session cookie (for public routes)
-		cookie, err := r.Cookie("session_token")
-		if err == nil && cookie.Value != "" {
-			// Validate the session
-			id, validSession := h.SessionService.ValidateSession(cookie.Value)
-			if validSession && id > 0 {
-				userID = id
-				ok = true
-			}
-		}
-	}
-
-	if ok && userID > 0 {
-		user, err = h.UserService.GetMe(userID)
-		if err != nil {
-			// Log but don't fail the page load
-			user = nil
-		}
-	}
-
 	data := struct {
-		User       *models.User
-		Posts      []dto.Post
-		Categories []string
+		User               *models.User
+		Posts              []dto.Post
+		Categories         []models.Category
+		SelectedCategoryID int
+		CurrentFilter      string
 	}{
-		User:       user,
-		Posts:      postDTOs,
-		Categories: categoryNames,
+		User:               user,
+		Posts:              postDTOs,
+		Categories:         categories,
+		SelectedCategoryID: categoryID,
+		CurrentFilter:      filterType,
 	}
 
 	return safeTemplateExecute(w, tmpl, "index", data)
